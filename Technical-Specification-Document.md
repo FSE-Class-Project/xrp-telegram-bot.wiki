@@ -1,12 +1,11 @@
 
 # Technical Specification Document
-
 **Project:** FSE – XRP Telegram Bot\
 **Group:** 3
+#
+The XRP Telegram Bot is a Python-based application that enables users to perform XRP Ledger transactions in a secure and user-friendly environment via a Telegram bot interface. The application is built with FastAPI for backend API handling and the `python-telegram-bot` library for seamless interaction with the Telegram Bot API, and is deployed on Render. It integrates directly with the XRP Ledger TestNet, providing users with a production-ready experience.
 
-The XRP Telegram Bot is a Python-based application designed to facilitate XRP Ledger transactions in a secure and user-friendly environment, through interaction with a Telegram Bot. The application is built with FastAPI, for API handling, telegrams python library that provides a Python interface to the Telegram Bot API, and is deployed on Render. The system integrates directly with the XRP Ledger TestNet, and provides users with a production-ready experience.
-
-The interactive bot interface enables users to perform actions through clickable buttons rather than typing /commands, allowing them to easily navigate and execute essential functions. At its core, the bot allows users to create secure XRP wallets, send XRP to other addresses, check account balances, and view detailed transaction history, while also providing real-time price information and ensuring security through encrypted key storage, input validation, and rate limiting.
+The interactive bot interface enables users to perform actions through clickable buttons rather than typing `/commands`, allowing them to easily navigate and execute essential functions. At its core, the bot allows users to create secure XRP wallets, send XRP to other addresses, check account balances, and view detailed transaction history, while also providing real-time price information and ensuring security through encrypted key storage, input validation, and rate limiting.
 
 The backend architecture incorporates FastAPI for RESTful APIs, PostgreSQL for persistent storage, optional Redis caching for performance, and structured conversation handlers to manage multi-step flows. This architecture ensures reliability, scalability, and secure management of sensitive data, making the bot suitable for educational purposes and safe experimentation with XRP Ledger transactions.
 
