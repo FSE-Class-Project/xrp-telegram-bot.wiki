@@ -5,6 +5,7 @@
 **Group:** 3
 
 
+
 ## 1. Functional Requirements
 1.  **User interaction**
 
@@ -112,12 +113,62 @@ graph TB
     E <--> G[XRP TestNet]
 ```
 Production Architecture:
-
+```mermaid
+graph TB
+    A[Telegram User] --> B[Telegram Servers]
+    B --> C[Webhook HTTPS]
+    C --> D[Render Web Service]
+    D --> E[FastAPI Backend]
+    E --> F[Bot Handlers]
+    E <--> G[PostgreSQL]
+    E <--> H[XRP TestNet]
+```
 
 ## 5. Sequence Diagrams
 
+This a high level sequence diagram that illustrates the interaction flow between the user, Telegram bot, backend services, database, wallet service, and the XRP Ledger for the main operations of the XRP Telegram Bot.
 
+```mermaid
+sequenceDiagram
+    participant User as User (Telegram App)
+    participant Bot as XRP Telegram Bot
+    participant API as FastAPI Server
+    participant DB as Database
+    participant Wallet as Wallet Service (xrpl-py)
+    participant XRPL as XRPL Network
 
+    User->>Bot: /start
+    Bot->>API: Send command
+    API->>DB: Check user
+    DB-->>API: Return user record
+    API-->>Bot: Welcome message
+    Bot-->>User: Show message
+
+    User->>Bot: /create_wallet
+    Bot->>API: Request wallet creation
+    API->>Wallet: Generate XRPL account
+    Wallet-->>API: Return account info
+    API->>DB: Save encrypted account info
+    DB-->>API: Confirmation
+    API-->>Bot: Wallet created message
+    Bot-->>User: Show message
+
+    User->>Bot: /balance
+    Bot->>API: Request balances
+    API->>Wallet: Query balances
+    Wallet-->>API: Return balances
+    API-->>Bot: Send balances
+    Bot-->>User: Show balances
+
+    User->>Bot: /send
+    Bot->>API: Send XRP transaction
+    API->>Wallet: Sign & submit
+    Wallet->>XRPL: Broadcast transaction
+    XRPL-->>Wallet: Transaction result
+    Wallet-->>API: Return result
+    API-->>Bot: Transaction status
+    Bot-->>User: Show transaction status
+```
 
 ## 6. How it works
 
