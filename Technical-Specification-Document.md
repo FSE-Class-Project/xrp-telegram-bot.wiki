@@ -100,7 +100,18 @@
 
 ## 4. Architecture Diagram
 
+Local Development Architecture:
 
+```mermaid
+graph TB
+    A[Telegram User] --> B[Telegram Servers]
+    B <--> C[Bot Polling]
+    C <--> D[Bot Handlers]
+    D <--> E[Backend API :8000]
+    E <--> F[SQLite DB]
+    E <--> G[XRP TestNet]
+```
+Production Architecture:
 
 
 ## 5. Sequence Diagrams
