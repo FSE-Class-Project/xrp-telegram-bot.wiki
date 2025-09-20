@@ -209,23 +209,13 @@ Available Options:
 | **Architecture Patterns**       | Service layer, event-driven flows, dependency injection, repository pattern | Clean code separation, testability, maintainability, scalability. Helps manage complexity as features grow.                                                                                                                                                             |
 | **Project Practices**           | Git version control, MIT License, semantic versioning, CI/CD                | Opens project for collaboration; versioning helps releases; CI/CD ensures consistent builds & catches breaks early.                                                                                                                                                     |
 
-
-### Supporting Evidence & Benchmarks
-
-* **XRPL Advantages**: Low fees, high transaction throughput (settlements in \~3-5 seconds), mature tools, built-in token & DEX support. ([[XRP Ledger](https://xrpl.org/?utm_source=chatgpt.com)][2])
-* **FastAPI vs Flask Performance**:
-
-  * FastAPI shows much better concurrency in scenarios with many simultaneous requests. It uses Python’s async/await model, which helps when doing I/O-bound work (e.g., making external HTTP calls, awaiting ledger responses). ([[Codecademy](https://www.codecademy.com/article/fastapi-vs-flask-key-differences-performance-and-use-cases?utm_source=chatgpt.com)][1])
-  * Flask works well for lighter loads but tends to lag when scaling requests under high load without async support. ([[Codecademy](https://www.codecademy.com/article/fastapi-vs-flask-key-differences-performance-and-use-cases?
-
-
-### Trade-offs & Alternatives
+**Trade-offs & Alternatives**
 
 * **Flask or Django** would offer more familiarity for some, but at the cost of async performance, built-in validation, and auto-docs.
 * **Other blockchains** (Ethereum, Solana, etc.) offer richer smart contract ecosystems but come with higher fees, slower finality, more complexity for just simple send/receive operations.
 * **Simpler stack (no external APIs / no monitoring tools)** would reduce dev overhead but increase risk of silent failures, lower observability.
 
-This technology stack was selected to balance:
+**This technology stack was selected to balance:**
 
 * Developer productivity
 * Performance & scalability
