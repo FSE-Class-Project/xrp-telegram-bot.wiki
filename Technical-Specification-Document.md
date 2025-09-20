@@ -101,88 +101,7 @@ The backend architecture incorporates FastAPI for RESTful APIs, PostgreSQL for p
 
 ## 3. Technology Justification
 
-<html><head></head><body><p>Here’s a <strong>Markdown-ready GitHub Wiki</strong> section for <em>Technology Justification</em> based on your full stack list + web evidence. You can paste it into your wiki page.</p>
-<hr>
-<h2>🧠 Technology Justification</h2>
-<h3>Why We Chose These Technologies for <strong>XRP Wallet TestNet Bot</strong></h3>
-<hr>
-<h3>Core Decisions &amp; Justifications</h3>
-
-Layer | Choice | Reasoning
--- | -- | --
-Programming Language | Python 3.10+ (3.10, 3.11, 3.12 compatible) | Familiar ecosystem, great library coverage (XRPL, async HTTP, crypto). Async/await allows concurrent I/O (webhooks, external API calls) efficiently.
-Telegram Bot Framework | python-telegram-bot 20.3 + Official Telegram Bot API | Well-maintained, provides high-level abstractions (inline keyboards, reply keyboards), supports webhook mode and polling, simplifying development.
-Web/API Framework | FastAPI 0.109.0 + Uvicorn + Pydantic + Pydantic Settings | Fast performance, native async support, automatic request validation, schema generation, OpenAPI docs. According to benchmarks, FastAPI can handle significantly more concurrent requests than traditional sync frameworks (e.g. Flask) under load. (Codecademy)
-Database & ORM | SQLAlchemy 2.x + Alembic + PostgreSQL (SQLite for dev) | Relational model ensures consistency and relational queries (transactions, users, history). Alembic supports migrations; PostgreSQL offers production stability; SQLite is easy for dev/test.
-Blockchain Layer | XRP Ledger (XRPL) + xrpl-py + TestNet + Faucet API | XRPL offers fast (≈3-5 second) settlement, very low fees, mature tooling, built-in features (DEX, token support), efficient consensus mechanism. TestNet allows safe experimentation. (XRP Ledger)
-Security & Encryption | cryptography, Fernet, PBKDF2HMAC, API Key / JWT authentication | Ensures private keys or seeds are encrypted at rest; secures API endpoints; limits risk of leaks, especially as it's educational but still must follow best practices.
-HTTP & Networking | httpx (async) + requests (sync) + WebSockets | For making external calls (price data, XRPL JSON RPC / WebSocket feeds). WebSockets allow reactive updates (ledger events) where needed.
-External APIs/Services | CoinGecko (price), XRPL JSON-RPC / WebSocket, TestNet Faucet | Rather than building price‐oracles or test funding from scratch, these give reliable services, saving dev time, improving reliability.
-Performance & Caching | Redis + SlowAPI (rate limiting) | Caching-price or balance queries reduces redundant latency. Rate limiting helps prevent abuse / overload.
-Monitoring & Error Tracking | Sentry SDK + Structured Logging (JSON logger) | For production-readiness: catching errors early, monitoring performance, diagnosing failures.
-Testing Tools | pytest (async support), coverage, faker, pandas (for test data) | Ensures correctness; asynchronous flows tested; synthetic/test data generation simplifies edge case coverage.
-Dev Tools | Black, Flake8, MyPy, Ruff, python-dotenv | Consistency (style & formatting), static typing helps catch bugs early; dotenv for managing environment variables safely.
-Deployment & Infra | Render + Docker + Webhooks | Managed cloud host (less infrastructure overhead), containerization for reproducibility; webhooks needed for Telegram integration.
-User Interface (Telegram) | Inline & Reply Keyboards, Markdown/HTML formatting | Better UX: interactive flows are more intuitive than bare text commands; formatting enhances clarity.
-Architecture Patterns | Service layer, event-driven flows, dependency injection, repository pattern | Clean code separation, testability, maintainability, scalability. Helps manage complexity as features grow.
-Project Practices | Git version control, MIT License, semantic versioning, CI/CD | Opens project for collaboration; versioning helps releases; CI/CD ensures consistent builds & catches breaks early.
-
-
-<hr>
-<h3>Supporting Evidence &amp; Benchmarks</h3>
-<ul>
-<li>
-<p><strong>XRPL Advantages</strong>: Low fees, high transaction throughput (settlements in ~3-5 seconds), mature tools, built-in token &amp; DEX support. (<a href="https://xrpl.org/?utm_source=chatgpt.com" title="XRP Ledger Home | XRPL.org">XRP Ledger</a>)</p>
-</li>
-<li>
-<p><strong>FastAPI vs Flask Performance</strong>:</p>
-<ul>
-<li>
-<p>FastAPI shows much better concurrency in scenarios with many simultaneous requests. It uses Python’s async/await model, which helps when doing I/O-bound work (e.g., making external HTTP calls, awaiting ledger responses). (<a href="https://www.codecademy.com/article/fastapi-vs-flask-key-differences-performance-and-use-cases?utm_source=chatgpt.com" title="FastAPI vs Flask: Key Differences, Performance, and Use ...">Codecademy</a>)</p>
-</li>
-<li>
-<p>Flask works well for lighter loads but tends to lag when scaling requests under high load without async support. (<a href="https://www.codecademy.com/article/fastapi-vs-flask-key-differences-performance-and-use-cases?utm_source=chatgpt.com" title="FastAPI vs Flask: Key Differences, Performance, and Use ...">Codecademy</a>)</p>
-</li>
-</ul>
-</li>
-</ul>
-<hr>
-<h3>Trade-offs &amp; Alternatives</h3>
-<ul>
-<li>
-<p><strong>Flask or Django</strong> would offer more familiarity for some, but at the cost of async performance, built-in validation, and auto-docs.</p>
-</li>
-<li>
-<p><strong>Other blockchains</strong> (Ethereum, Solana, etc.) offer richer smart contract ecosystems but come with higher fees, slower finality, more complexity for just simple send/receive operations.</p>
-</li>
-<li>
-<p><strong>Simpler stack (no external APIs / no monitoring tools)</strong> would reduce dev overhead but increase risk of silent failures, lower observability.</p>
-</li>
-</ul>
-<hr>
-<h3>Conclusion</h3>
-<p>This technology stack was selected to balance:</p>
-<ul>
-<li>
-<p>✅ Developer productivity</p>
-</li>
-<li>
-<p>⚡ Performance &amp; scalability</p>
-</li>
-<li>
-<p>🔐 Security &amp; correctness</p>
-</li>
-<li>
-<p>🎓 Educational value (TestNet, safe experimentation)</p>
-</li>
-</ul>
-<p>Using this stack ensures that <strong>XRP Wallet TestNet Bot</strong> can deliver its core functions—wallet creation, transactions, history, notifications—with reliability, speed, and a clean maintainable codebase, while leaving room to grow more features later.</p>
-<hr>
-<p>Feel free to adjust any section, add links or emphasize specific trade-offs more for your audience.</p></body></html>Here’s a **Markdown-ready GitHub Wiki** section for *Technology Justification* based on your full stack list + web evidence. You can paste it into your wiki page.
-
----
-
-## 🧠 Technology Justification
+## Technology Justification
 
 ### Why We Chose These Technologies for **XRP Wallet TestNet Bot**
 
@@ -232,20 +151,12 @@ Project Practices | Git version control, MIT License, semantic versioning, CI/CD
 
 This technology stack was selected to balance:
 
-* ✅ Developer productivity
-* ⚡ Performance & scalability
-* 🔐 Security & correctness
-* 🎓 Educational value (TestNet, safe experimentation)
+* Developer productivity
+* Performance & scalability
+* Security & correctness
+* Educational value (TestNet, safe experimentation)
 
 Using this stack ensures that **XRP Wallet TestNet Bot** can deliver its core functions—wallet creation, transactions, history, notifications—with reliability, speed, and a clean maintainable codebase, while leaving room to grow more features later.
-
----
-
-Feel free to adjust any section, add links or emphasize specific trade-offs more for your audience.
-
-[1]: https://www.codecademy.com/article/fastapi-vs-flask-key-differences-performance-and-use-cases?utm_source=chatgpt.com "FastAPI vs Flask: Key Differences, Performance, and Use ..."
-[2]: https://xrpl.org/?utm_source=chatgpt.com "XRP Ledger Home | XRPL.org"
-
 
 ## 4. Architecture Diagram
 
