@@ -11,8 +11,6 @@ The backend architecture incorporates FastAPI for RESTful APIs, PostgreSQL for p
 
 ## 1. Functional Requirements
 
-# Functionality
-
 ### Direct Commands
 
 List of commands (8 total):
