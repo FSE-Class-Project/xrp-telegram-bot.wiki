@@ -272,7 +272,7 @@ graph TB
     E <--> F[SQLite DB]
     E <--> G[XRP TestNet]
 ```
-**Figure 4.1 ** Local Development Architecture
+**Figure 4.1** Local Development Architecture
 
 
 **Production Architecture:**
@@ -286,7 +286,7 @@ graph TB
     E <--> G[PostgreSQL]
     E <--> H[XRP TestNet]
 ```
-**Figure 4.2 ** Production Architecture
+**Figure 4.2** Production Architecture
 
 
 
@@ -335,7 +335,7 @@ sequenceDiagram
     API-->>Bot: Transaction status
     Bot-->>User: Show transaction status
 ```
-**Figure 4.3 ** Sequence Diagram
+**Figure 4.3** Sequence Diagram
 
 
 ## 6. How it works
