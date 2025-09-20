@@ -11,6 +11,8 @@ The backend architecture incorporates FastAPI for RESTful APIs, PostgreSQL for p
 
 ## 1. Functional Requirements
 
+# Functionality
+
 ### Direct Commands
 
 List of commands (8 total):
@@ -22,9 +24,166 @@ List of commands (8 total):
 - `/price` ‒ View XRP price  
 - `/history` ‒ View transaction history  
 - `/profile` ‒ View user profile  
-- `/settings` ‒ Manage preferences  
+- `/settings` ‒ Manage preferences 
+ 
 
+### How It Works 
 
+— `/start` Command (User Registration & Wallet Setup)
+
+```python
+async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    ...
+```
+- Checks if the user already exists
+- If not, creates a user record
+- Generates an XRP TestNet wallet
+- Funds the wallet with test XRP from the faucet
+- Sends a welcome message with wallet address
+- Shows initial balance + instructions
+---
+— `/help` - Command Reference
+```python
+async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE)
+```
+- Shows all available commands
+- Provides usage examples
+- Links to XRP Ledger documentation
+- Displays quick command reference
+---
+— `/balance` - Check XRP Balance 
+``` Python
+async def balance_command(update: Update, context: ContextTypes.DEFAULT_TYPE)
+```
+- Fetches real-time balance from XRP Ledger
+- Shows current XRP amount
+- Displays USD equivalent value
+- Provides wallet address
+- Shows funding instructions if balance is low
+---
+— `/profile` - View User Profile
+``` Python
+async def profile_command(update: Update, context: ContextTypes.DEFAULT_TYPE)
+```
+- Displays user profile information
+- Shows wallet address and balance
+- Lists transaction statistics
+- Shows account creation date
+- Displays network information
+---
+— `/send` - Send XRP (Interactive Flow)
+
+```Python
+async def send_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int
+```
+- Initiates multi-step transaction process
+- Guides user through amount and address input
+- Validates XRP addresses and amounts
+- Shows transaction confirmation
+- Executes blockchain transaction
+> — `/send` [amount] [address] - Direct Send
+> - Allows direct command with parameters
+> - Skips interactive flow for experienced users
+> - Example: /send 10 rN7n7otQDd6FczFgLdSqDtD2XZzWjfrn96
+
+> — `/cancel` - Cancel Operations
+```Python
+async def cancel_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int
+```
+> - Cancels ongoing transaction setup
+> - Clears conversation state
+> - Returns to main menu
+> - Confirms cancellation to user
+---
+ — `/price` - XRP Price Information
+```Python
+async def price_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
+```
+- Fetches real-time XRP price from CoinGecko
+- Shows current price in multiple currencies
+- Displays 24h price change
+- Shows market statistics
+- Provides price history
+---
+— `/history` - Transaction History
+
+```Python
+async def history_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
+```
+- Shows recent transaction history
+- Displays transaction status (success/failed)
+- Shows amounts and recipient addresses
+- Provides transaction hashes
+- Links to XRP Ledger explorer
+---
+— `/settings` - User Settings Management
+```Python
+async def settings_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
+```
+- Shows current user preferences
+- Allows configuration changes
+- Manages notification settings
+- Sets currency preferences
+- Configures security options 
+
+Available Settings:
+- Notifications - Enable/disable alerts
+- Currency - Set display currency (USD, EUR, GBP, JPY)
+- Security - Manage security preferences
+- Language - Change interface language
+- Export Data - Download user data
+- Delete Account - Remove account
+---
+### Interactive Menus
+
+**Main Menu Buttons**
+
+```Python 
+def main_menu(self) -> InlineKeyboardMarkup
+```
+Available Options:
+- 💰 Balance - Check XRP balance
+- 📤 Send - Send XRP to another address
+- 📊 Price - View current XRP price
+- 📜 History - View transaction history
+- 👤 Profile - View user profile
+- ❓ Help - Show help information
+---
+**Wallet Menu Buttons**
+
+```Python 
+def wallet_menu(self) -> InlineKeyboardMarkup
+```
+Available Options:
+- 🔄 Refresh Balance - Update balance display
+- 📤 Send XRP - Start send transaction
+- 📊 Price - View price information
+- 📜 History - View transaction history
+- 🔙 Back - Return to previous menu
+- 🏠 Main Menu - Return to main menu
+---
+**Transaction Confirmation Menu**
+```Python
+def send_confirmation_menu(self) -> InlineKeyboardMarkup
+```
+Available Options:
+- ✅ Confirm - Confirm transaction
+- ❌ Cancel - Cancel transaction
+- 🔙 Back - Return to previous step
+- 🏠 Main Menu - Return to main menu
+---
+**Price Menu Buttons**
+```Python
+def price_menu(self) -> InlineKeyboardMarkup
+```
+Available Options:
+- 🔄 Refresh - Update price information
+- 📈 Market Stats - View market statistics
+- 💰 Balance - Check wallet balance
+- 📤 Send XRP - Start send transaction
+- 🔙 Back - Return to previous step
+- 🏠 Main Menu - Return to main menu
+---
 
 ## 2. Implementation
 
@@ -33,7 +192,6 @@ List of commands (8 total):
 
 ### Why We Chose These Technologies for **XRP Wallet TestNet Bot**
 
----
 
 ### Core Decisions & Justifications
 
@@ -56,7 +214,6 @@ List of commands (8 total):
 | **Architecture Patterns**       | Service layer, event-driven flows, dependency injection, repository pattern | Clean code separation, testability, maintainability, scalability. Helps manage complexity as features grow.                                                                                                                                                             |
 | **Project Practices**           | Git version control, MIT License, semantic versioning, CI/CD                | Opens project for collaboration; versioning helps releases; CI/CD ensures consistent builds & catches breaks early.                                                                                                                                                     |
 
----
 
 ### Supporting Evidence & Benchmarks
 
