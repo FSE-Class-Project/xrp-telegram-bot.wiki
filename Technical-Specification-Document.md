@@ -276,18 +276,18 @@ Background / monitoring tasks | You can run tasks in background (listeners, watc
 
 ---
 
-## Async Structure & Examples for XRP Wallet TestNet Bot
+### Async Structure & Examples for XRP Wallet TestNet Bot
 
 ---
 
-### What Is Async in FastAPI & XRPL-PY
+#### What Is Async in FastAPI & XRPL-PY
 
 * FastAPI uses the **ASGI/Starlette** stack which supports `async`/`await` for non-blocking I/O operations. You write `async def` handlers so that slow tasks (external APIs, DB, network) don’t block the event loop. ([[FastAPI](https://fastapi.tiangolo.com/async/?utm_source=chatgpt.com)][1])
 * `xrpl-py` provides async network clients in `xrpl.asyncio.clients` (e.g. `AsyncJsonRpcClient`, `AsyncWebsocketClient`) for interacting with XRPL via JSON-RPC or WebSocket asynchronously. ([[xrpl-py Documentation](https://xrpl-py.readthedocs.io/en/stable/source/xrpl.asyncio.clients.html?utm_source=chatgpt.com)][2])
 
 ---
 
-### Code Examples (Async Flows)
+#### Code Examples (Async Flows)
 
 Here are concrete examples to show how async is used in your bot:
 
@@ -358,7 +358,7 @@ asyncio.create_task(monitor_tx("rYourWalletAddress"))
 
 ---
 
-### Why These Async Patterns Matter
+#### Why These Async Patterns Matter
 
 | Use Case                                                     | Benefit                                                                                                           |
 | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
@@ -369,7 +369,7 @@ asyncio.create_task(monitor_tx("rYourWalletAddress"))
 
 ---
 
-### References & Benchmarks
+#### References & Benchmarks
 
 * [FastAPI](https://fastapi.tiangolo.com/async/?utm_source=chatgpt.com) docs: explanation of asynchronous code, I/O-bound operations, performance benefits. ([FastAPI][1])
 * XRPL-PY docs: `xrpl.asyncio.clients.AsyncJsonRpcClient` and `AsyncWebsocketClient` for JSON-RPC / WebSocket connectivity. ([[xrpl-py Documentation](https://xrpl-py.readthedocs.io/en/stable/source/xrpl.asyncio.clients.html?utm_source=chatgpt.com)][2])
