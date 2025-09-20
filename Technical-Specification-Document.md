@@ -263,8 +263,6 @@ else:
 
 ## 4. Architecture Diagram
 
-**Local Development Architecture:**
-
 ```mermaid
 graph TB
     A[Telegram User] --> B[Telegram Servers]
@@ -274,6 +272,9 @@ graph TB
     E <--> F[SQLite DB]
     E <--> G[XRP TestNet]
 ```
+**Figure 4.1 ** Local Development Architecture
+
+
 **Production Architecture:**
 ```mermaid
 graph TB
@@ -285,6 +286,9 @@ graph TB
     E <--> G[PostgreSQL]
     E <--> H[XRP TestNet]
 ```
+**Figure 4.2 ** Production Architecture
+
+
 
 ## 5. Sequence Diagrams
 
@@ -331,6 +335,8 @@ sequenceDiagram
     API-->>Bot: Transaction status
     Bot-->>User: Show transaction status
 ```
+**Figure 4.3 ** Sequence Diagram
+
 
 ## 6. How it works
 
