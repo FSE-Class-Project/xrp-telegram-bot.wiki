@@ -10,54 +10,366 @@ The interactive bot interface enables users to perform actions through clickable
 The backend architecture incorporates FastAPI for RESTful APIs, PostgreSQL for persistent storage, optional Redis caching for performance, and structured conversation handlers to manage multi-step flows. This architecture ensures reliability, scalability, and secure management of sensitive data, making the bot suitable for educational purposes and safe experimentation with XRP Ledger transactions.
 
 ## 1. Functional Requirements
-1.  **User interaction**
+1. You’re right — let’s make this complete and wiki-ready. Below is a polished **GitHub Wiki** page for your **Core Commands** with async signatures, example outputs (direct & interactive), common errors, and short implementation notes. I’ve also cited the official docs where relevant to your async stack.
 
-    The user must be able to interact with a Telegram bot through the
-    Telegram messaging platform, and perform a actions using simple
-    commands and prompts.
+---
 
-    The bot supports commands:
+# 🔧 Core Commands — XRP Wallet TestNet Bot
 
-    -   `/balance`- Check your XRP balance
+> All command handlers are **async** to keep the bot responsive while waiting on XRPL, databases, and external APIs. FastAPI & python-telegram-bot both support `async/await` out of the box, and xrpl-py provides async clients for JSON-RPC & WebSocket. ([[FastAPI](https://fastapi.tiangolo.com/async/?utm_source=chatgpt.com)][1])
 
-    -   `/send`- Send XRP to another address
+---
 
-    -   `/price`- View current XRP price
+## `/start` — User Registration & Wallet Creation
 
-    -   `/history`- View transaction history
+**Async handler**
 
-    -   `/profile`- View your profile
+```python
+async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    ...
+```
 
-    -   `/settings`- Manage preferences
+**What it does**
 
-    -   `/help`- Show this message
+* Registers the Telegram user (if first time)
+* Creates an **XRP TestNet** wallet
+* Funds it via a TestNet **faucet** (testing only)
+* Sends welcome message with address and initial balance
+  *(XRPL faucets are for testing and may reset; they don’t use real funds.)* ([[XRP Ledger](https://xrpl.org/resources/dev-tools/xrp-faucets?utm_source=chatgpt.com)][2])
 
-    Additionally there is an interactive, clickable menu, that allows
-    users to navigate through the different command prompts more
-    efficiently.
+**User experience (example)**
 
-2.  **Wallet management and XRPL interaction**
+> 🎉 **Welcome to the XRP Wallet TestNet Bot!**
+> I’m setting up your wallet, please wait a moment… ⏳
+>
+> ✅ **Wallet Created Successfully!**
+> 📬 **Your XRP Address:** `rN7n7otQDd6FczFgLdSqDtD2XZzWjfrn96`
+> 💰 **Initial Balance:** `1000.000000 XRP`
+> 🔎 Type `/help` to see what I can do next.
 
-    The system should abstract any interaction with the XRPL testnet
-    through the bot commands, this includes:
+**Common errors**
 
-    -   Generate XRPL accounts securely on sign-up.
+* Faucet unavailable → “TestNet faucet is busy; please retry in a minute.” ([[XRP Ledger](https://xrpl.org/resources/dev-tools/xrp-faucets?utm_source=chatgpt.com)][2])
+* Registration 401 → Check `BOT_API_KEY` in backend & bot environments match.
 
-    <!-- -->
+---
 
-    -    Encrypt and store XRPL secret keys in the database.
+## `/help` — Command Reference
 
-    <!-- -->
+**Async handler**
 
-    -    Allocate initial XRP to new user accounts.
+```python
+async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    ...
+```
 
-    <!-- -->
+**What it does**
 
-    -    Allow sending of XRP between users via the bot.
+* Lists all commands with short usage
+* Links to price/history/profile/settings
+* Mentions TestNet-only caveat
 
-    <!-- -->
+**User experience (example)**
 
-    -    Query balances from the XRPL TestNet.
+> **Commands**
+> `/start` — Register & create wallet • `/balance` — Show balance
+> `/send` — Send XRP • `/price` — Live price • `/history` — Recent tx
+> `/profile` — Your wallet & prefs • `/settings` — Notifications & currency
+> `/cancel` — Cancel current flow • `/help` — This help
+>
+> *This bot runs on **XRPL TestNet** (no real funds).* ([[XRP Ledger](https://xrpl.org/resources/dev-tools/xrp-faucets?utm_source=chatgpt.com)][2])
+
+---
+
+## `/balance` — Balance Checking
+
+**Async handler**
+
+```python
+async def balance_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    ...
+```
+
+**What it does**
+
+* Fetches live XRP balance from XRPL (JSON-RPC)
+* Shows XRP amount + optional fiat equivalent
+
+**User experience (example)**
+
+> 💰 **Your XRP Balance**
+> 📬 Address: `rN7n7otQDd6FczFgLdSqDtD2XZzWjfrn96`
+> 💎 Balance: `1000.000000 XRP`
+> 💵 USD ≈ `$500.00` • ZAR ≈ `R9,500.00` *(indicative)*
+
+**Notes**
+
+* Use [xrpl-py](https://xrpl-py.readthedocs.io/en/stable/source/xrpl.asyncio.clients.html?utm_source=chatgpt.com) **async** client for account info. ([xrpl-py][3])
+
+---
+
+## `/send` — Send XRP
+
+Supports **direct** and **interactive** flows.
+
+**Async handlers**
+
+```python
+# direct: /send 10 r...
+async def send_direct_command(update: Update, context: ContextTypes.DEFAULT_TYPE): ...
+
+# interactive: multi-step conversation
+async def send_command(update: Update, context: ContextTypes.DEFAULT_TYPE): ...
+```
+
+### A) Direct command
+
+**User input**
+
+```
+/send 10 rN7n7otQDd6FczFgLdSqDtD2XZzWjfrn96
+```
+
+**Bot**
+
+> 🧾 **Review Transaction**
+> Amount: `10.000000 XRP`
+> To: `rN7n7otQDd6FczFgLdSqDtD2XZzWjfrn96`
+> Network fee (est.): `~0.00001 XRP`
+> **Confirm?** `YES` / `NO`
+
+On **YES**:
+
+> ⏳ Submitting to XRPL…
+> ✅ **Success!** Hash: `ABCD…1234`
+> 🔗 Explorer: *(link)*
+
+*(Prepare → sign → `submit_and_wait` via [xrpl-py](https://xrpl-py.readthedocs.io/en/stable/source/xrpl.asyncio.clients.html?utm_source=chatgpt.com) async; confirmation is I/O wait, so keep it async.)* ([xrpl-py][3])
+
+### B) Interactive flow
+
+**Conversation**
+
+```
+/send
+> Enter amount: 10
+> Enter address: rN7n7otQDd6FczFgLdSqDtD2XZzWjfrn96
+> Confirm: YES (or NO to cancel)
+```
+
+**Common errors**
+
+* Invalid address → “That XRPL address is invalid. Please re-enter.”
+* Insufficient balance → “Not enough XRP after fees.”
+* Network delay → “XRPL is responding slowly; I’ll update you when confirmed.”
+
+---
+
+## `/cancel` — Cancel Current Flow
+
+**Async handler**
+
+```python
+async def cancel_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    ...
+```
+
+**What it does**
+
+* Aborts any multi-step conversation
+* Clears transient state
+
+**User experience (example)**
+
+> ❌ Current operation cancelled. Type `/send` to start again.
+
+---
+
+## `/price` — Live Price (USD/ZAR) + Conversion
+
+**Async handler**
+
+```python
+async def price_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    ...
+```
+
+**What it does**
+
+* Fetches live XRP price (e.g., CoinGecko)
+* Converts XRP↔fiat; shows “stale” if cache aged
+
+**User experience (example)**
+
+> 📊 **XRP Price**
+> USD: `$0.50` • ZAR: `R9.50`
+> 24h: **+2.5%** • Updated: *2m ago*
+>
+> `10 XRP` ≈ `$5.00` • `R95.00`
+
+---
+
+## `/history` — Recent Transactions
+
+**Async handler**
+
+```python
+async def history_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    ...
+```
+
+**What it does**
+
+* Lists inbound & outbound tx with status
+* Includes hash + explorer link
+
+**User experience (example)**
+
+> 📜 **Recent Transactions**
+>
+> 1. ✅ `10.000000 XRP` → `rN7…n96` • `2025-09-14` • Hash: `ABCD…1234`
+> 2. ❌ `5.000000 XRP` → `rBv…tXN` • `2025-09-13` • Hash: `DEAD…BEEF`
+
+---
+
+## `/profile` — Your Profile
+
+**Async handler**
+
+```python
+async def profile_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    ...
+```
+
+**What it does**
+
+* Shows wallet address, created-at
+* Lists settings (currency, notifications)
+
+**User experience (example)**
+
+> 👤 **Your Profile**
+> Address: `rN7n7otQDd6FczFgLdSqDtD2XZzWjfrn96`
+> Created: `2025-09-15` • Network: `TestNet`
+> Currency: `USD` • Notifications: `ON`
+
+---
+
+## `/settings` — Preferences
+
+**Async handler**
+
+```python
+async def settings_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    ...
+```
+
+**What it does**
+
+* Toggle notifications
+* Select display currency (USD/ZAR)
+* Privacy options
+
+**User experience (example)**
+
+> ⚙️ **Settings**
+> Notifications: `ON` / `OFF`
+> Currency: `USD` • `ZAR`
+> 🔒 Privacy: Hide address in group replies
+
+---
+
+## Inline UX (Keyboards)
+
+Use **Inline** and **Reply** keyboards for confirmations and menus (supported natively by Telegram Bot API). ([[Telegram Core](https://core.telegram.org/bots/api?utm_source=chatgpt.com)][4])
+
+**Examples**
+
+* Confirm /send (`YES` / `NO`)
+* Settings toggles
+* History paging (Next / Prev)
+
+---
+
+## Async Notes (Why it matters here)
+
+* **Bot handlers & API** are I/O-bound (XRPL RPC, price APIs, DB). Declaring handlers as `async def` keeps the event loop free while awaiting responses — better throughput & latency. ([[FastAPI](https://fastapi.tiangolo.com/async/?utm_source=chatgpt.com)][1])
+* **xrpl-py** offers `AsyncJsonRpcClient` & `AsyncWebsocketClient` so you can await account info, submit tx, and subscribe to real-time ledger streams without blocking. ([[xrpl-py](https://xrpl-py.readthedocs.io/en/stable/source/xrpl.asyncio.clients.html?utm_source=chatgpt.com)][3])
+* **python-telegram-bot v20+** is fully async and integrates cleanly with webhook/polling models. ([[Python Telegram Bot](https://docs.python-telegram-bot.org/?utm_source=chatgpt.com)][5])
+
+---
+
+## Troubleshooting (quick)
+
+* **401 on `/start` registration** → Ensure `BOT_API_KEY` value is **identical** in both bot and backend environments (and that the backend actually reads `.env`).
+* **Faucet fails** → Faucets are for testing and can throttle/reset; try again or use an alternate TestNet faucet. ([[XRP Ledger](https://xrpl.org/resources/dev-tools/xrp-faucets?utm_source=chatgpt.com)][2])
+* **Slow confirmations** → XRPL typically confirms in a few seconds; keep handlers async and notify after `submit_and_wait` resolves. ([[xrpl-py](https://xrpl-py.readthedocs.io/en/stable/source/xrpl.asyncio.clients.html?utm_source=chatgpt.com)][3])
+
+---
+
+## Minimal Async Skeletons
+
+**PTB v20+ handler**
+
+```python
+from telegram import Update
+from telegram.ext import ContextTypes
+
+async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text("Welcome! Creating your TestNet wallet…")
+```
+
+*(PTB v20+ uses an async interface.)* ([[Python Telegram Bot](https://docs.python-telegram-bot.org/?utm_source=chatgpt.com)][5])
+
+**FastAPI route**
+
+```python
+from fastapi import FastAPI
+app = FastAPI()
+
+@app.get("/health")
+async def health():
+    return {"ok": True}
+```
+
+*(FastAPI supports `async def` path functions for non-blocking I/O.)* ([[FastAPI](https://fastapi.tiangolo.com/tutorial/first-steps/?utm_source=chatgpt.com)][6])
+
+**xrpl-py async client**
+
+```python
+from xrpl.asyncio.clients import AsyncJsonRpcClient
+from xrpl.models.requests import AccountInfo
+
+client = AsyncJsonRpcClient("https://s.altnet.rippletest.net:51234")
+
+async def get_balance(address: str):
+    req = AccountInfo(account=address, ledger_index="validated")
+    resp = await client.request(req)
+    return resp.result
+```
+
+([[xrpl-py](https://xrpl-py.readthedocs.io/en/stable/source/xrpl.asyncio.clients.html?utm_source=chatgpt.com)][3])
+
+---
+
+### References
+
+* FastAPI — Async: `async/await` & concurrency. ([[FastAPI](https://fastapi.tiangolo.com/async/?utm_source=chatgpt.com)][1])
+* python-telegram-bot docs (v20+ async). ([[Python Telegram Bot](https://docs.python-telegram-bot.org/?utm_source=chatgpt.com)][5])
+* xrpl-py — Async clients for XRPL. ([[xrpl-py](https://xrpl-py.readthedocs.io/en/stable/source/xrpl.asyncio.clients.html?utm_source=chatgpt.com)][3])
+* Telegram Bot API (commands, keyboards). ([[Telegram Core](https://core.telegram.org/bots/api?utm_source=chatgpt.com)][4])
+* XRPL TestNet faucets (testing only). ([[XRP Ledger](https://xrpl.org/resources/dev-tools/xrp-faucets?utm_source=chatgpt.com)][2])
+
+---
+
+
+
+[1]: https://fastapi.tiangolo.com/async/?utm_source=chatgpt.com "Concurrency and async / await"
+[2]: https://xrpl.org/resources/dev-tools/xrp-faucets?utm_source=chatgpt.com "XRP Faucets"
+[3]: https://xrpl-py.readthedocs.io/en/stable/source/xrpl.asyncio.clients.html?utm_source=chatgpt.com "Async Network Clients — xrpl-py documentation"
+[4]: https://core.telegram.org/bots/api?utm_source=chatgpt.com "Telegram Bot API"
+[5]: https://docs.python-telegram-bot.org/?utm_source=chatgpt.com "python-telegram-bot v22.4"
+[6]: https://fastapi.tiangolo.com/tutorial/first-steps/?utm_source=chatgpt.com "First Steps".
 
 3.  **Data management**
 
