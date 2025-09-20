@@ -261,7 +261,7 @@ else:
 
 ## 4. Architecture Diagram
 
-Local Development Architecture:
+**Local Development Architecture:**
 
 ```mermaid
 graph TB
@@ -272,7 +272,7 @@ graph TB
     E <--> F[SQLite DB]
     E <--> G[XRP TestNet]
 ```
-Production Architecture:
+**Production Architecture:**
 ```mermaid
 graph TB
     A[Telegram User] --> B[Telegram Servers]
