@@ -259,15 +259,6 @@ else:
 | **Real-Time Responsiveness**| Telegram handlers reply immediately while blockchain calls run in the background — no bot “freezing.” |
 | **Future-Proof Design**     | Async-first design aligns with XRPL’s ledger model, supporting future features like real-time price monitoring or inbound notifications. |
 
-
-#### References & Benchmarks
-
-* [FastAPI](https://fastapi.tiangolo.com/async/?utm_source=chatgpt.com) docs: explanation of asynchronous code, I/O-bound operations, performance benefits. ([FastAPI][1])
-* XRPL-PY docs: `xrpl.asyncio.clients.AsyncJsonRpcClient` and `AsyncWebsocketClient` for JSON-RPC / WebSocket connectivity. ([[xrpl-py Documentation](https://xrpl-py.readthedocs.io/en/stable/source/xrpl.asyncio.clients.html?utm_source=chatgpt.com)][2])
-* “FastAPI Performance Showdown: Sync vs Async” — async version showed \~37% higher request throughput than sync under high load. ([[Medium](https://thedkpatel.medium.com/fastapi-performance-showdown-sync-vs-async-which-is-better-77188d5b1e3a?utm_source=chatgpt.com)][3])
-
----
-
 ## 4. Architecture Diagram
 
 Local Development Architecture:
