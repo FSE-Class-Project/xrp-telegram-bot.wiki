@@ -101,8 +101,6 @@ The backend architecture incorporates FastAPI for RESTful APIs, PostgreSQL for p
 
 ## 3. Technology Justification
 
-## Technology Justification
-
 ### Why We Chose These Technologies for **XRP Wallet TestNet Bot**
 
 ---
@@ -157,6 +155,232 @@ This technology stack was selected to balance:
 * Educational value (TestNet, safe experimentation)
 
 Using this stack ensures that **XRP Wallet TestNet Bot** can deliver its core functions—wallet creation, transactions, history, notifications—with reliability, speed, and a clean maintainable codebase, while leaving room to grow more features later.
+
+<html><head></head><body><p>Here’s a <strong>GitHub Wiki-style</strong> section with <strong>async examples</strong> and references, ready to paste. It highlights how async is used, along with concrete snippets.</p>
+<hr>
+<h2>⚡ Async Structure &amp; Examples</h2>
+<hr>
+<h3>What Is Async in FastAPI and XRPL-PY</h3>
+<ul>
+<li>
+<p>FastAPI supports defining route handlers as <code inline="">async def</code>, letting you await I/O operations (HTTP, DB, external APIs) without blocking the event loop. (<a href="https://fastapi.tiangolo.com/async/?utm_source=chatgpt.com" title="Concurrency and async / await">FastAPI</a>)</p>
+</li>
+<li>
+<p><code inline="">xrpl-py</code> has built-in async clients in <code inline="">xrpl.asyncio.clients</code> (e.g. <code inline="">AsyncJsonRpcClient</code>, <code inline="">AsyncWebsocketClient</code>) for interacting with XRPL via JSON-RPC or WebSockets in an async manner. (<a href="https://xrpl-py.readthedocs.io/en/stable/source/xrpl.asyncio.clients.html?utm_source=chatgpt.com" title="Async Network Clients — xrpl-py documentation">xrpl-py.readthedocs.io</a>)</p>
+</li>
+</ul>
+<hr>
+<h3>Code Examples (Adapted for XRP Wallet TestNet Bot)</h3>
+<p>Here are concrete examples suited to your project, showing how async is used for key flows:</p>
+<pre><code class="language-python"># Example 1: FastAPI route handler for sending XRP
+from fastapi import APIRouter, HTTPException
+from xrpl.asyncio.clients import AsyncJsonRpcClient
+from xrpl.asyncio.transaction import submit_and_wait
+from xrpl.models.transactions import Payment
+
+router = APIRouter()
+
+@router.post("/send")
+async def send_xrp(
+    sender_address: str,
+    secret: str,
+    destination: str,
+    amount: str
+):
+    # Async client for XRPL RPC
+    client = AsyncJsonRpcClient("https://s.altnet.rippletest.net:51234")
+    # Prepare payment object
+    payment = Payment(
+        account=sender_address,
+        destination=destination,
+        amount=amount
+    )
+    # Submit transaction and wait for confirmation
+    response = await submit_and_wait(payment, client)
+    return {"status": "submitted", "tx_hash": response.result["hash"]}
+</code></pre>
+<pre><code class="language-python"># Example 2: Async external API + DB combo in `/price` endpoint
+from fastapi import FastAPI
+import httpx
+import asyncio
+
+app = FastAPI()
+
+async def fetch_price():
+    async with httpx.AsyncClient() as client:
+        r = await client.get("https://api.coingecko.com/api/v3/simple/price?ids=ripple&amp;vs_currencies=zar,usd")
+        return r.json()
+
+@app.get("/price")
+async def get_price():
+    price_data = await fetch_price()
+    # Assume caching layer or DB lookup could also happen, also async
+    return {"price": price_data}
+</code></pre>
+<pre><code class="language-python"># Example 3: Monitoring incoming payments via WebSocket with xrpl-py
+import asyncio
+from xrpl.asyncio.clients import AsyncWebsocketClient
+from xrpl.models.requests import Subscribe, StreamParameter
+
+async def monitor_payments(address_to_watch: str):
+    ws_url = "wss://s.altnet.rippletest.net:51233"
+    async with AsyncWebsocketClient(ws_url) as client:
+        # Subscribe to transactions affecting the address
+        sub = Subscribe(streams=[StreamParameter.transactions])
+        await client.request(sub)
+        async for message in client:
+            # process ledger messages; filter for relevant address
+            if "transaction" in message:
+                tx = message["transaction"]
+                if tx.get("Destination") == address_to_watch:
+                    print("Inbound payment:", tx)
+
+# To run this in background (e.g. separate background worker)
+asyncio.create_task(monitor_payments("rYourWalletAddressHere"))
+</code></pre>
+<hr>
+<h3>Why Each Example Matters</h3>
+
+Flow | Benefit from Async
+-- | --
+/send transaction | Waiting for XRPL confirmation (submit + wait) can take time; async ensures server can handle other requests meanwhile.
+/price endpoint | Price API calls are external HTTP requests; being async avoids blocking other requests while waiting for the price API.
+Real-time monitoring | Using WebSocket client async loop allows continuous ledger watching without blocking other parts of system.
+
+
+<hr>
+<h3>Best Practices (from FastAPI Docs and XRPL-PY)</h3>
+<ul>
+<li>
+<p>Use <code inline="">async def</code> for endpoints that do I/O or depend on external services. (<a href="https://fastapi.tiangolo.com/async/?utm_source=chatgpt.com" title="Concurrency and async / await">FastAPI</a>)</p>
+</li>
+<li>
+<p>Use XRPL-PY’s async clients (e.g. <code inline="">AsyncJsonRpcClient</code>, <code inline="">AsyncWebsocketClient</code>) for blockchain operations. (<a href="https://xrpl-py.readthedocs.io/en/stable/source/xrpl.asyncio.clients.html?utm_source=chatgpt.com" title="Async Network Clients — xrpl-py documentation">xrpl-py.readthedocs.io</a>)</p>
+</li>
+<li>
+<p>For operations that are blocking (CPU-bound or non-async libraries), move them off the event loop (into thread pool or separate service).</p>
+</li>
+<li>
+<p>Use background tasks or event loops for recurring / listening tasks (transaction confirmations, WebSocket subscriptions).</p>
+</li>
+</ul>
+<hr>
+<p>If you like, I can turn this section into LaTeX for your spec (so it matches the rest).</p></body></html>Here’s a **GitHub Wiki-style** section with **async examples** and references, ready to paste. It highlights how async is used, along with concrete snippets.
+
+---
+
+## ⚡ Async Structure & Examples
+
+---
+
+### What Is Async in FastAPI and XRPL-PY
+
+* FastAPI supports defining route handlers as `async def`, letting you await I/O operations (HTTP, DB, external APIs) without blocking the event loop. ([[FastAPI](https://fastapi.tiangolo.com/async/?utm_source=chatgpt.com)][1])
+* `xrpl-py` has built-in async clients in `xrpl.asyncio.clients` (e.g. `AsyncJsonRpcClient`, `AsyncWebsocketClient`) for interacting with XRPL via JSON-RPC or WebSockets in an async manner. ([[xrpl-py.readthedocs.io](https://xrpl-py.readthedocs.io/en/stable/source/xrpl.asyncio.clients.html?utm_source=chatgpt.com)][2])
+
+---
+
+### Code Examples (Adapted for XRP Wallet TestNet Bot)
+
+Here are concrete examples suited to your project, showing how async is used for key flows:
+
+```python
+# Example 1: FastAPI route handler for sending XRP
+from fastapi import APIRouter, HTTPException
+from xrpl.asyncio.clients import AsyncJsonRpcClient
+from xrpl.asyncio.transaction import submit_and_wait
+from xrpl.models.transactions import Payment
+
+router = APIRouter()
+
+@router.post("/send")
+async def send_xrp(
+    sender_address: str,
+    secret: str,
+    destination: str,
+    amount: str
+):
+    # Async client for XRPL RPC
+    client = AsyncJsonRpcClient("https://s.altnet.rippletest.net:51234")
+    # Prepare payment object
+    payment = Payment(
+        account=sender_address,
+        destination=destination,
+        amount=amount
+    )
+    # Submit transaction and wait for confirmation
+    response = await submit_and_wait(payment, client)
+    return {"status": "submitted", "tx_hash": response.result["hash"]}
+```
+
+```python
+# Example 2: Async external API + DB combo in `/price` endpoint
+from fastapi import FastAPI
+import httpx
+import asyncio
+
+app = FastAPI()
+
+async def fetch_price():
+    async with httpx.AsyncClient() as client:
+        r = await client.get("https://api.coingecko.com/api/v3/simple/price?ids=ripple&vs_currencies=zar,usd")
+        return r.json()
+
+@app.get("/price")
+async def get_price():
+    price_data = await fetch_price()
+    # Assume caching layer or DB lookup could also happen, also async
+    return {"price": price_data}
+```
+
+```python
+# Example 3: Monitoring incoming payments via WebSocket with xrpl-py
+import asyncio
+from xrpl.asyncio.clients import AsyncWebsocketClient
+from xrpl.models.requests import Subscribe, StreamParameter
+
+async def monitor_payments(address_to_watch: str):
+    ws_url = "wss://s.altnet.rippletest.net:51233"
+    async with AsyncWebsocketClient(ws_url) as client:
+        # Subscribe to transactions affecting the address
+        sub = Subscribe(streams=[StreamParameter.transactions])
+        await client.request(sub)
+        async for message in client:
+            # process ledger messages; filter for relevant address
+            if "transaction" in message:
+                tx = message["transaction"]
+                if tx.get("Destination") == address_to_watch:
+                    print("Inbound payment:", tx)
+
+# To run this in background (e.g. separate background worker)
+asyncio.create_task(monitor_payments("rYourWalletAddressHere"))
+```
+
+---
+
+### Why Each Example Matters
+
+| Flow                     | Benefit from Async                                                                                                      |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| **/send transaction**    | Waiting for XRPL confirmation (submit + wait) can take time; async ensures server can handle other requests meanwhile.  |
+| **/price endpoint**      | Price API calls are external HTTP requests; being async avoids blocking other requests while waiting for the price API. |
+| **Real-time monitoring** | Using WebSocket client async loop allows continuous ledger watching without blocking other parts of system.             |
+
+---
+
+### Best Practices (from [FastAPI](https://fastapi.tiangolo.com/async/?utm_source=chatgpt.com) Docs and XRPL-PY)
+
+* Use `async def` for endpoints that do I/O or depend on external services. ([FastAPI][1])
+* Use XRPL-PY’s async clients (e.g. `AsyncJsonRpcClient`, `AsyncWebsocketClient`) for blockchain operations. ([[xrpl-py.readthedocs.io](https://xrpl-py.readthedocs.io/en/stable/source/xrpl.asyncio.clients.html?utm_source=chatgpt.com)][2])
+* For operations that are blocking (CPU-bound or non-async libraries), move them off the event loop (into thread pool or separate service).
+* Use background tasks or event loops for recurring / listening tasks (transaction confirmations, WebSocket subscriptions).
+
+---
+
+If you like, I can turn this section into LaTeX for your spec (so it matches the rest).
+
+[1]: https://fastapi.tiangolo.com/async/?utm_source=chatgpt.com "Concurrency and async / await"
+[2]: https://xrpl-py.readthedocs.io/en/stable/source/xrpl.asyncio.clients.html?utm_source=chatgpt.com "Async Network Clients — xrpl-py documentation"
 
 ## 4. Architecture Diagram
 
