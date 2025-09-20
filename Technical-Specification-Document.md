@@ -188,9 +188,6 @@ Available Options:
 
 ## 3. Technology Justification
 
-### Why We Chose These Technologies for **XRP Wallet TestNet Bot**
-
-
 ### Core Decisions & Justifications
 
 | Layer                           | Choice                                                                      | Reasoning                                                                                                                                                                                                                                                               |
@@ -239,15 +236,38 @@ Using this stack ensures that **XRP Wallet TestNet Bot** can deliver its core fu
 
 
 ---
+### Async Setup
+A **very high-level pattern** used in the framework:
 
-#### Why These Async Patterns Matter
+```python
+async def handle_user_request():
+    await validate_input()       # FastAPI -> Native async def endpoints
+    await fetch_balance()        # xrpl.asyncio -> AsyncJsonRpcClient for non-blocking blockchain calls
+    await update_database()      # SQLAlchemy -> Wrapped in async service methods (future: asyncpg)
+    await send_response()        # python-telegram-bot -> All handlers use async def
+```
 
-| Use Case                                                     | Benefit                                                                                                           |
-| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| Handling many `/start`, `/send`, `/balance` commands at once | Async ensures that external calls (DB, XRPL, APIs) don’t block the whole bot. Many users can work simultaneously. |
-| External API / ledger calls                                  | Waiting for XRPL JSON-RPC or WebSocket, price API, etc., happens without freezing UI; faster responses.           |
-| Real-time flows (notifications, confirmations)               | Using WebSocket subscription or polling without blocking other requests; enables more reactive experience.        |
-| Background / monitoring tasks                                | You can run tasks in background (listeners, watchers) without degrading main command handler responsiveness.      |
+In development we use polling, while in production we switch to webhooks:
+
+``` Python
+if os.getenv("RENDER") or ENVIRONMENT == "production":
+    # Webhook mode
+    setup_webhook(application)
+else:
+    # Polling mode - standalone bot
+    application.run_polling()
+```
+
+**Why This Setup Is Important**
+
+| Aspect                      | Why It Matters                                                                                       |
+|-----------------------------|------------------------------------------------------------------------------------------------------|
+| **Async From End-to-End**   | `async def` keeps requests non-blocking. Multiple users can interact simultaneously without delays.   |
+| **Separation of Concerns**  | Each step (`validate_input`, `fetch_balance`, etc.) has a single responsibility, improving debugging, testing, and maintainability. |
+| **Database Flexibility**    | SQLAlchemy currently sync, but wrapping logic in async services makes migration to asyncpg or async SQLAlchemy easy. |
+| **Polling vs Webhooks**     | Polling in development is simple for local testing. Webhooks in production are scalable and efficient for real deployments. |
+| **Real-Time Responsiveness**| Telegram handlers reply immediately while blockchain calls run in the background — no bot “freezing.” |
+| **Future-Proof Design**     | Async-first design aligns with XRPL’s ledger model, supporting future features like real-time price monitoring or inbound notifications. |
 
 
 #### References & Benchmarks
@@ -255,16 +275,6 @@ Using this stack ensures that **XRP Wallet TestNet Bot** can deliver its core fu
 * [FastAPI](https://fastapi.tiangolo.com/async/?utm_source=chatgpt.com) docs: explanation of asynchronous code, I/O-bound operations, performance benefits. ([FastAPI][1])
 * XRPL-PY docs: `xrpl.asyncio.clients.AsyncJsonRpcClient` and `AsyncWebsocketClient` for JSON-RPC / WebSocket connectivity. ([[xrpl-py Documentation](https://xrpl-py.readthedocs.io/en/stable/source/xrpl.asyncio.clients.html?utm_source=chatgpt.com)][2])
 * “FastAPI Performance Showdown: Sync vs Async” — async version showed \~37% higher request throughput than sync under high load. ([[Medium](https://thedkpatel.medium.com/fastapi-performance-showdown-sync-vs-async-which-is-better-77188d5b1e3a?utm_source=chatgpt.com)][3])
-
----
-
-### Best Practices in Your Codebase
-
-* Use `async def` in route handlers, especially when doing I/O (DB, network, external APIs).
-* Always use async-compatible clients (httpx.AsyncClient, xrpl.asyncio).
-* Offload CPU-intensive or blocking operations (if any) to separate threads or background tasks.
-* Use WebSocket or background tasks for continuous event subscription (transaction confirmations, address monitoring).
-* Maintain clear error handling & timeouts for each awaited external call to avoid hung tasks.
 
 ---
 
