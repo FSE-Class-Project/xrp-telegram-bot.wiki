@@ -341,5 +341,6 @@ sequenceDiagram
 ## 6. How it works
 
 
+
 ## 7. UI Mockups    
-![alt](url)
+<img width="1320" height="822" alt="Screenshot 2025-09-21 123746" src="https://github.com/user-attachments/assets/bb50c505-469c-4d8f-8ed9-75aecb4bad44" />
