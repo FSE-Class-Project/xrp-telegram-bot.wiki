@@ -134,7 +134,9 @@ Available Settings:
 ---
 ### Interactive Menus
 
-**Main Menu Buttons**
+**Main Menu Buttons** 
+
+<img width="306" height="318" alt="Screenshot 2025-09-21 115224" src="https://github.com/user-attachments/assets/9fbf7ea6-be45-4da0-9a7d-97c3b63b4082" />
 
 ```Python 
 def main_menu(self) -> InlineKeyboardMarkup
@@ -149,6 +151,9 @@ Available Options:
 ---
 **Wallet Menu Buttons**
 
+<img width="397" height="311" alt="Screenshot 2025-09-21 115445" src="https://github.com/user-attachments/assets/af0590c0-b499-4945-a469-432214b8bdb8" />
+
+
 ```Python 
 def wallet_menu(self) -> InlineKeyboardMarkup
 ```
@@ -161,16 +166,20 @@ Available Options:
 - 🏠 Main Menu - Return to main menu
 ---
 **Transaction Confirmation Menu**
+
+<img width="347" height="237" alt="Screenshot 2025-09-21 120201" src="https://github.com/user-attachments/assets/f9aa07b9-1097-4719-be60-d0f8f141086e" />
+
 ```Python
 def send_confirmation_menu(self) -> InlineKeyboardMarkup
 ```
 Available Options:
 - ✅ Confirm - Confirm transaction
 - ❌ Cancel - Cancel transaction
-- 🔙 Back - Return to previous step
-- 🏠 Main Menu - Return to main menu
 ---
 **Price Menu Buttons**
+
+<img width="297" height="317" alt="Screenshot 2025-09-21 115608" src="https://github.com/user-attachments/assets/13772439-0b61-42cb-824c-9e5d1bdd048c" />
+
 ```Python
 def price_menu(self) -> InlineKeyboardMarkup
 ```
