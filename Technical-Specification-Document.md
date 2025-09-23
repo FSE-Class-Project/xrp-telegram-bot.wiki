@@ -394,7 +394,7 @@ sequenceDiagram
 
 
 
-# Apendix
+# Appendix
 ## 1 Application Startup Process
 ### 1.1 Backend Initialization (FastAPI)
 
@@ -461,4 +461,122 @@ async def telegram_webhook(bot_token: str, request: Request):
     return JSONResponse({"ok": True}, status_code=200)
 ```
 
+## 2. User Interaction Flow
+Example: User Sends /start Command
+Flow when a user interacts with the bot:
+```mermaid
+flowchart TD
+    A["1. User types /start in Telegram"]
+    B["2. Telegram sends webhook/polling update to bot"]
+    C["3. Bot handler processes the command"]
+    D["4. Bot calls backend API"]
+    E["5. Backend creates user and wallet"]
+    F["6. Backend responds with wallet data"]
+    G["7. Bot sends formatted response to user"]
 
+    A --> B --> C --> D --> E --> F --> G
+```
+Detailed Code Flow:
+
+```Python
+# bot/handlers/start.py
+async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    # 1. Extract user information
+    user = update.effective_user
+    user_data = {
+        "telegram_id": str(user.id),
+        "telegram_username": user.username,
+        "telegram_first_name": user.first_name,
+        "telegram_last_name": user.last_name,
+    }
+    
+    # 2. Send immediate response to user
+    await update.message.reply_text(
+        "🎉 Welcome to the XRP Ledger Bot!\n\n"
+        "I'm setting up your wallet, please wait a moment... ⏳"
+    )
+    
+    # 3. Call backend API to register user
+    async with httpx.AsyncClient() as client:
+        response = await client.post(
+            f"{api_url}/api/v1/user/register",
+            json=user_data,
+            headers={"X-API-Key": api_key},
+            timeout=30.0
+        )
+    
+    # 4. Process response and send result to user
+    data = response.json()
+    wallet_address = data.get('xrp_address', 'N/A')
+    balance = data.get('balance', 0)
+    # 5. Send formatted success message
+    await update.message.reply_text(
+        f"✅ Wallet Created!\n"
+        f"�� Address: {wallet_address}\n"
+        f"💰 Balance: {balance} XRP"
+    )
+```
+
+## 3. Data Flow & Processing
+
+User Registration Process
+
+```mermaid
+flowchart LR
+    %% Forward flow
+    A["User"] --> B["Telegram"]
+    B --> C["Bot"]
+    C --> D["Backend API"]
+    D --> E["Database"]
+    E --> F["XRP Ledger"]
+
+    %% Actions along the way
+    A1["/start"] --> A
+    B1["Update"] --> B
+    C1["Handler"] --> C
+    D1["/register"] --> D
+    E1["User Table"] --> E
+    F1["Wallet Creation"] --> F
+
+    %% Backward response flow
+    F --> E
+    E --> D
+    D --> C
+    C --> B
+    B --> A
+
+    %% Response labels
+    F2["XRP Faucet"] --> F
+    E2["Database"] --> E
+    D2["API"] --> D
+    C2["Bot"] --> C
+    B2["Telegram"] --> B
+    A2["Response"] --> A
+```
+Backend API Processing:
+
+```Python 
+# backend/api/routes.py
+@router.post("/user/register")
+async def register_user(registration: UserRegistration, db: Session = Depends(get_db)):
+    # 1. Create user in database
+    user = await user_service.create_user(
+        db=db,
+        telegram_id=registration.telegram_id,
+        telegram_username=registration.telegram_username,
+        telegram_first_name=registration.telegram_first_name,
+        telegram_last_name=registration.telegram_last_name,
+    )
+    
+    # 2. Create XRP wallet
+    if not user.wallet:
+        wallet = await user_service.create_wallet_for_user(db, user.id)
+    
+    # 3. Return user data
+    return UserResponse(
+        user_id=user.id,
+        telegram_id=user.telegram_id,
+        xrp_address=user.wallet.xrp_address,
+        balance=user.wallet.balance,
+    )
+```
