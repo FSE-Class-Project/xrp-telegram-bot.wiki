@@ -272,7 +272,7 @@ else:
 
 ## 4. System Architecture & Workflow Overview
 
-## 4.1 System Architecture Overview
+### 4.1 System Architecture Overview
 
 ```mermaid
 flowchart LR
@@ -309,7 +309,7 @@ flowchart LR
     D --- D1 & D2 & D3
 ```
 
-## 4.2 Architecture Diagram
+### 4.2 Architecture Diagram
 ```mermaid
 graph TB
     A[Telegram User] --> B[Telegram Servers]
@@ -322,7 +322,7 @@ graph TB
 **Figure 4.1** Local Development Architecture
 
 
-## 4.3 Architecture Diagram
+### 4.3 Architecture Diagram
 ```mermaid
 graph TB
     A[Telegram User] --> B[Telegram Servers]
@@ -337,7 +337,7 @@ graph TB
 
 
 
-## 4.4 Sequence Diagrams
+### 4.4 Sequence Diagrams
 
 This a high level sequence diagram that illustrates the interaction flow between the user, Telegram bot, backend services, database, wallet service, and the XRP Ledger for the main operations of the XRP Telegram Bot.
 
