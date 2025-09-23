@@ -500,6 +500,29 @@ def rate_limit_auth() -> str:
 - Redis-Backed: Distributed rate limiting across instances
 - Graceful Handling: Proper error responses with retry headers
 
+### 8.4 Async Processing & Concurrency
+**Concurrency Features:**
+- Async/Await: Non-blocking I/O operations
+- Concurrent Database Access: Multiple users can transact simultaneously
+- Background Tasks: Webhook processing doesn't block responses
+- Connection Pooling: Efficient resource utilization
+**Real-Time Monitoring**
+```Python
+# backend/services/xrp_monitor.py
+class XRPTransactionMonitor:
+    async def _listen_for_transactions(self):
+        """Listen for incoming transaction notifications."""
+        async for message in self.client:  # Non-blocking WebSocket
+            if not self.running:
+                break
+            await self._process_transaction_message(message)
+```
+**Real-Time Features:**
+- WebSocket Integration: Real-time blockchain monitoring
+- Background Processing: Transaction monitoring doesn't block API
+- Scalable Notifications: Handles multiple concurrent notifications
+
+
 
 # Appendix
 ## 1 Application Startup Process
