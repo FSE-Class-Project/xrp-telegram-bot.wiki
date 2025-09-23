@@ -270,8 +270,46 @@ else:
 | **Real-Time Responsiveness**| Telegram handlers reply immediately while blockchain calls run in the background — no bot “freezing.” |
 | **Future-Proof Design**     | Async-first design aligns with XRPL’s ledger model, supporting future features like real-time price monitoring or inbound notifications. |
 
-## 4. Architecture Diagram
+## 4. System Architecture & Workflow Overview
 
+## 4.1 System Architecture Overview
+
+```mermaid
+flowchart LR
+    A["Telegram Bot (Frontend)"] <--> B["FastAPI Backend"]
+    B <--> C["XRP Ledger (Blockchain)"]
+    B --> D["PostgreSQL Database"]
+
+    subgraph "Telegram Bot"
+        A1["User Interface"]
+        A2["Commands"]
+        A3["Conversations"]
+    end
+    A --- A1 & A2 & A3
+
+    subgraph "FastAPI Backend"
+        B1["API Endpoints"]
+        B2["Business Logic"]
+        B3["Data Storage"]
+    end
+    B --- B1 & B2 & B3
+
+    subgraph "XRP Ledger"
+        C1["TestNet"]
+        C2["Transactions"]
+        C3["Balance Info"]
+    end
+    C --- C1 & C2 & C3
+
+    subgraph "PostgreSQL Database"
+        D1["User Data"]
+        D2["Wallets"]
+        D3["Transactions"]
+    end
+    D --- D1 & D2 & D3
+```
+
+## 4.2 Architecture Diagram
 ```mermaid
 graph TB
     A[Telegram User] --> B[Telegram Servers]
@@ -284,7 +322,7 @@ graph TB
 **Figure 4.1** Local Development Architecture
 
 
-**Production Architecture:**
+## 4.3 Architecture Diagram
 ```mermaid
 graph TB
     A[Telegram User] --> B[Telegram Servers]
@@ -299,7 +337,7 @@ graph TB
 
 
 
-## 5. Sequence Diagrams
+## 4.4 Sequence Diagrams
 
 This a high level sequence diagram that illustrates the interaction flow between the user, Telegram bot, backend services, database, wallet service, and the XRP Ledger for the main operations of the XRP Telegram Bot.
 
