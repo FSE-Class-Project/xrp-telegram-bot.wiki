@@ -393,7 +393,8 @@ sequenceDiagram
 <img width="1320" height="822" alt="Screenshot 2025-09-21 123746" src="https://github.com/user-attachments/assets/bb50c505-469c-4d8f-8ed9-75aecb4bad44" />
 
 ## 8. Scalability
-The application is designed with horizontal and vertical scalability in mind. 
+
+The XRP Telegram Bot is architected for scalability and reliability. It employs database connection pooling (up to 60 concurrent connections) and a Redis caching layer (50 concurrent connections) to efficiently handle requests. The system is fully asynchronous with non-blocking I/O, protected by rate limiting to prevent abuse, and designed as a stateless architecture that supports horizontal scaling. Real-time monitoring is enabled through WebSocket integration, idempotency mechanisms ensure duplicate prevention, and continuous health checks maintain connection stability. In its current configuration, the bot supports approximately 1,000 active users at ~10 transactions per second (TPS). With horizontal scaling, capacity can increase to 10,000+ users, with the primary performance bottleneck being the inherent XRP Ledger confirmation time of 3–5 seconds.
 
 ### 8.1  Database Scalability
 
