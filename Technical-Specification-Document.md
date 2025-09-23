@@ -571,6 +571,51 @@ flowchart LR
 - Daily Transactions: ~8,640 (10 TPS × 24 hours; practical number assumes sustained load)
 - Peak Load: 2–3× normal traffic can be absorbed (Redis + async buffering reduce DB bottlenecks)
 
+## 9. Performance Test Report
+
+**📝 User signup**
+Metric | Value
+-- | --
+Total Attempts | 24
+Successful | 24
+Failed | 0
+Avg Response Time | 25.55s
+Min Response Time | 14.16s
+Max Response Time | 33.67s
+95th Percentile | 32.19s
+
+**💸 P2P Payments**
+Metric | Value
+-- | --
+Total Attempts | 15
+Successful | 15
+Failed | 0
+Avg Response Time | 75.26s
+Min Response Time | 68.36s
+Max Response Time | 81.24s
+Total XRP Transferred | 28.29
+Avg Transaction Amount | 1.89 XRP
+
+**💰 Balance Checks**
+Metric | Value
+-- | --
+Total Checks | 7
+Successful | 7
+Avg Response Time | 3.71s
+
+**🏁 Test Rounds Summary**
+
+Metric | Round 1 | Round 2 | Round 3 | Average
+-- | -- | -- | -- | --
+Concurrent Signups | 8/8 successful | 8/8 successful | 8/8 successful | ✅ 100%
+Avg Signup Time | 24.80s | 24.50s | 27.36s | 25.55s
+Min Signup Time | 16.95s | 15.57s | 14.16s | 15.56s
+Max Signup Time | 31.63s | 31.27s | 33.67s | 32.19s
+Concurrent Payments | 5/5 successful | 5/5 successful | 5/5 successful | ✅ 100%
+Avg Payment Time | 76.52s | 70.58s | 78.69s | 75.26s
+Load Test (10s) | 3 ops | 2 ops | 2 ops | 2.33 ops
+
+
 # Appendix
 ## 1 Application Startup Process
 ### 1.1 Backend Initialization (FastAPI)
