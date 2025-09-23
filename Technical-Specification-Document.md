@@ -686,7 +686,7 @@ async def lifespan(app: FastAPI):
 
 ```
 
-### 2. Bot Initialization (Development vs Production)
+### 1.2 Bot Initialization (Development vs Production)
 Development Mode (Polling):
 ```Python 
 # bot/main.py
@@ -714,7 +714,7 @@ async def telegram_webhook(bot_token: str, request: Request):
     return JSONResponse({"ok": True}, status_code=200)
 ```
 
-## 2. User Interaction Flow
+### 1.3 User Interaction Flow
 Example: User Sends /start Command
 Flow when a user interacts with the bot:
 ```mermaid
@@ -770,7 +770,7 @@ async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     )
 ```
 
-## 3. Data Flow & Processing
+### 1.4 Data Flow & Processing
 
 User Registration Process
 
@@ -834,9 +834,9 @@ async def register_user(registration: UserRegistration, db: Session = Depends(ge
     )
 ```
 
-## 4. XRP Ledger Integration
+### 1.5 XRP Ledger Integration
 
-### 4.1 Wallet Creation Process
+#### 1.5.1 Wallet Creation Process
 
 ```Python
 # backend/services/xrp_service.py
@@ -856,7 +856,7 @@ class XRPService:
         return wallet.classic_address, encrypted_secret
 ```
 
-### 4.2 Transaction Execution
+#### 1.5.2 Transaction Execution
 ```Python
 async def send_xrp(self, from_encrypted_secret: str, to_address: str, amount: float):
     """Send XRP transaction"""
@@ -889,7 +889,7 @@ async def send_xrp(self, from_encrypted_secret: str, to_address: str, amount: fl
             "amount": amount,
         }
 ```
-### 4.3 Real-Time Transaction Monitoring
+#### 1.5.3 Real-Time Transaction Monitoring
 XRP Transaction Monitor
 The app includes a real-time monitoring system:
 
@@ -933,8 +933,8 @@ class XRPTransactionMonitor:
 
 ```
 
-## 5. Security & Encryption
-### 5.1 Encryption Service
+### 1.6 Security & Encryption
+#### 1.6.1 Encryption Service
 
 ```Python 
 # backend/utils/encryption.py
@@ -957,7 +957,7 @@ class EncryptionService:
         return self.fernet.decrypt(encrypted_data.encode()).decode()
 
 ```
-### 5.2 API Authentication
+#### 1.6.2 API Authentication
 ```Python 
 # backend/api/auth.py
 def verify_api_key(api_key: str = Depends(APIKeyHeader(name="X-API-Key"))):
