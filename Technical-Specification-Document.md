@@ -540,7 +540,7 @@ flowchart LR
 - External Dependencies: XRP Ledger handles blockchain scaling
 - Load Balancer Ready: Can distribute traffic across instances
 
-### 8.5 Performance Metrics & Monitoring
+### 8.6 Performance Metrics & Monitoring
 #### Current Performance Characteristics
 **Database Performance:**
 - Connection Pool: 60 concurrent connections
@@ -556,6 +556,20 @@ flowchart LR
 - Cache Hit Rate: ~80% for frequently accessed data
 - Redis Connections: 50 concurrent connections
 - TTL Strategy: Optimized for data freshness vs performance
+
+### 8.7 Current Scalability Limits
+**Theoretical Limits:**
+- Concurrent Users: ~60 (bounded by database connection pool; each active session requires a connection)
+- Transactions/Second: ~10 (governed primarily by XRP Ledger confirmation time of 3–5 seconds)
+- API Requests/Minute: 100 per user (controlled via rate limiting to prevent abuse and ensure fairness)
+- Cache Operations: 50 concurrent Redis connections (used for fast lookups, session caching, and temporary state storage)
+- Network Latency: 200–500 ms typical round-trip time (Telegram API + backend + XRPL network combined)
+- Memory Utilization: ~50 MB per 100 concurrent users (async processing ensures low overhead compared to threads)
+
+**Practical Limits:**
+- Active Users: ~1,000 (achieved with Redis caching and efficient async operations to reduce direct DB hits)
+- Daily Transactions: ~8,640 (10 TPS × 24 hours; practical number assumes sustained load)
+- Peak Load: 2–3× normal traffic can be absorbed (Redis + async buffering reduce DB bottlenecks)
 
 # Appendix
 ## 1 Application Startup Process
