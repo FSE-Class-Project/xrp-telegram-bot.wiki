@@ -391,3 +391,74 @@ sequenceDiagram
 
 ## 7. UI Mockups    
 <img width="1320" height="822" alt="Screenshot 2025-09-21 123746" src="https://github.com/user-attachments/assets/bb50c505-469c-4d8f-8ed9-75aecb4bad44" />
+
+
+
+# Apendix
+## 1 Application Startup Process
+### 1.1 Backend Initialization (FastAPI)
+
+When your application starts, the backend goes through this initialization sequence:
+```Python 
+# backend/main.py - Application Lifecycle
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # 1. Initialize Settings
+    initialize_settings()
+    logger.info(f"�� Starting {settings.APP_NAME} v{settings.APP_VERSION}")
+    
+    # 2. Initialize Database
+    initialize_database_engine(settings.DATABASE_URL, settings.DEBUG)
+    init_database()  # Creates tables if they don't exist
+    logger.info("✅ Database initialized successfully")
+    
+    # 3. Initialize Encryption Service
+    encryption_key = settings.ensure_encryption_key()
+    encryption_service.generate_key()
+    logger.info("✅ Encryption service initialized")
+    
+    # 4. Test XRP Connection
+    logger.info(f"✅ XRP Service initialized for {settings.XRP_NETWORK}")
+    
+    # 5. Setup Telegram Webhook (Production)
+    if IS_RENDER and os.getenv("TELEGRAM_BOT_TOKEN"):
+        telegram_app = await create_telegram_application()
+        await setup_webhook(telegram_app, webhook_url)
+        logger.info("✅ Telegram bot initialized for webhook mode")
+    
+    yield  # Application runs here
+    
+    # Cleanup on shutdown
+    close_database_connections()
+
+```
+
+### 2. Bot Initialization (Development vs Production)
+Development Mode (Polling):
+```Python 
+# bot/main.py
+def main():
+    application = Application.builder().token(BOT_TOKEN).post_init(post_init).build()
+    setup_handlers(application)
+    
+    # Start polling for updates
+    application.run_polling(
+        drop_pending_updates=True,
+        allowed_updates=["message", "callback_query", "inline_query"]
+    )
+```
+Production Mode (Webhooks):
+
+```Python
+# backend/api/webhook.py
+@webhook_router.post("/{bot_token}")
+async def telegram_webhook(bot_token: str, request: Request):
+    # 1. Validate bot token
+    # 2. Parse Telegram update
+    # 3. Process update in background
+    # 4. Return success response quickly
+    background_tasks.add_task(process_update, update)
+    return JSONResponse({"ok": True}, status_code=200)
+```
+
+
