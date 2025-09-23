@@ -523,7 +523,38 @@ class XRPTransactionMonitor:
 - Background Processing: Transaction monitoring doesn't block API
 - Scalable Notifications: Handles multiple concurrent notifications
 
+### 8.5 Horizontal Scaling Architecture
 
+**Microservices Design**
+
+```mermaid
+flowchart LR
+    A["Telegram Bot<br/>(Stateless)"] <--> B["FastAPI Backend<br/>(Stateless)"]
+    B <--> C["XRP Ledger<br/>(External)"]
+    B --> D["PostgreSQL<br/>(Shared)"]
+```
+**Scaling Benefits:**
+- Stateless Services: Can run multiple instances
+- Shared Database: Single source of truth
+- External Dependencies: XRP Ledger handles blockchain scaling
+- Load Balancer Ready: Can distribute traffic across instances
+
+### 8.5 Performance Metrics & Monitoring
+#### Current Performance Characteristics
+**Database Performance:**
+- Connection Pool: 60 concurrent connections
+- Query Performance: Indexed lookups (O(log n))
+- Transaction Throughput: Limited by XRP Ledger (1,500 TPS)
+
+**API Performance:**
+- Rate Limits: 100 requests/minute per user
+- Response Time: < 2 seconds for most operations
+- Concurrent Users: Limited by database connections (60)
+
+**Caching Performance:**
+- Cache Hit Rate: ~80% for frequently accessed data
+- Redis Connections: 50 concurrent connections
+- TTL Strategy: Optimized for data freshness vs performance
 
 # Appendix
 ## 1 Application Startup Process
