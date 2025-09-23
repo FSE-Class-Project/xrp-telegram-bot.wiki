@@ -580,3 +580,139 @@ async def register_user(registration: UserRegistration, db: Session = Depends(ge
         balance=user.wallet.balance,
     )
 ```
+
+## 4. XRP Ledger Integration
+
+### 4.1 Wallet Creation Process
+
+```Python
+# backend/services/xrp_service.py
+class XRPService:
+    def create_wallet(self) -> tuple[str, str]:
+        """Create new XRP wallet"""
+        # 1. Generate wallet using XRP library
+        wallet = Wallet.create()
+        
+        # 2. Encrypt the seed for secure storage
+        encrypted_secret = encryption_service.encrypt(wallet.seed)
+        
+        # 3. Fund wallet from TestNet faucet
+        await self.fund_wallet_from_faucet(wallet.classic_address)
+        
+        # 4. Return address and encrypted seed
+        return wallet.classic_address, encrypted_secret
+```
+
+### 4.2 Transaction Execution
+```Python
+async def send_xrp(self, from_encrypted_secret: str, to_address: str, amount: float):
+    """Send XRP transaction"""
+    
+    # 1. Decrypt sender wallet
+    wallet = self.get_wallet_from_secret(from_encrypted_secret)
+    
+    # 2. Check balance
+    sender_balance = await self.get_balance(wallet.classic_address)
+    if sender_balance < amount + 0.00001:
+        return {"success": False, "error": "Insufficient balance"}
+    
+    # 3. Create payment transaction
+    payment = Payment(
+        account=wallet.classic_address,
+        destination=to_address,
+        amount=xrp_to_drops(amount),
+    )
+    
+    # 4. Autofill, sign, and submit
+    prepared = await autofill(payment, self.client)
+    signed_tx = sign(prepared, wallet)
+    response = await submit_and_wait(signed_tx, self.client)
+    
+    # 5. Return result
+    if response.is_successful():
+        return {
+            "success": True,
+            "tx_hash": response.result.get("hash"),
+            "amount": amount,
+        }
+```
+### 4.3 Real-Time Transaction Monitoring
+XRP Transaction Monitor
+The app includes a real-time monitoring system:
+
+```Python
+# backend/services/xrp_monitor.py
+class XRPTransactionMonitor:
+    async def start(self):
+        """Start monitoring XRP transactions"""
+        # 1. Connect to XRP Ledger WebSocket
+        self.client = AsyncWebsocketClient(settings.XRP_WEBSOCKET_URL)
+        await self.client.open()
+        
+        # 2. Subscribe to all user wallet addresses
+        await self._subscribe_to_user_wallets()
+        
+        # 3. Start listening for transactions
+        self._monitor_task = asyncio.create_task(self._listen_for_transactions())
+    
+    async def _listen_for_transactions(self):
+        """Listen for incoming transaction notifications"""
+        async for message in self.client:
+            if message.get("type") == "transaction":
+                # Process incoming payment
+                await self._process_transaction_message(message)
+    
+    async def _notify_user_of_incoming_payment(self, recipient_address, sender_address, amount, tx_hash):
+        """Send notification to user about incoming XRP payment"""
+        # Find user who owns this wallet
+        wallet = db.query(Wallet).filter(Wallet.xrp_address == recipient_address).first()
+        user = wallet.user
+        
+        # Send notification
+        message = (f"�� <b>Incoming XRP Payment</b>\n\n"
+            f"<b>Amount:</b> {amount:.6f} XRP\n"
+            f"<b>From:</b> <code>{sender_address}</code>\n"
+            f"<b>Transaction:</b> <code>{tx_hash}</code>\n\n"
+            f"🎉 Your wallet balance has been updated!"
+        )
+        
+        await self._send_notification_to_user(user.telegram_id, message)
+
+```
+
+## 5. Security & Encryption
+### 5.1 Encryption Service
+
+```Python 
+# backend/utils/encryption.py
+class EncryptionService:
+    def __init__(self, key: str | bytes | None = None):
+        if key is None:
+            key = os.getenv("ENCRYPTION_KEY")
+        
+        if isinstance(key, str):
+            key = key.encode()
+        
+        self.fernet = Fernet(key)
+    
+    def encrypt(self, data: str) -> str:
+        """Encrypt sensitive data"""
+        return self.fernet.encrypt(data.encode()).decode()
+    
+    def decrypt(self, encrypted_data: str) -> str:
+        """Decrypt sensitive data"""
+        return self.fernet.decrypt(encrypted_data.encode()).decode()
+
+```
+### 5.2 API Authentication
+```Python 
+# backend/api/auth.py
+def verify_api_key(api_key: str = Depends(APIKeyHeader(name="X-API-Key"))):
+    """Verify API key for bot-backend communication"""
+    if api_key not in [settings.BOT_API_KEY, settings.ADMIN_API_KEY]:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid API key"
+        )
+    return api_key
+```
