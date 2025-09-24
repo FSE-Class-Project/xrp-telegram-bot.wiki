@@ -314,8 +314,6 @@ The system is deployed on **Render**, using containerized services:
 
 -   **Database**: managed PostgreSQL instance with SSL, automated backups.
 
--   **Redis**: optional caching layer for high-frequency lookups.
-
 ------------------------------------------------------------------------
 
 ## 3. Technology Justification
