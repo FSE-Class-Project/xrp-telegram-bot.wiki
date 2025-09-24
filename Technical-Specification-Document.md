@@ -194,6 +194,141 @@ Available Options:
 
 ## 2. Implementation
 
+The XRP Telegram Bot was implemented as a modular, production-ready proof of concept (POC) that integrates the **Telegram Bot API** with the **XRP Ledger TestNet** through a FastAPI backend. The system is designed for security, extensibility, and real-time responsiveness.
+
+### 2.1 Project Structure
+
+The repository is divided into backend, bot, and supporting modules:
+
+``` text
+xrp-telegram-bot/
+├── backend/                  # FastAPI backend
+│   ├── api/                  # API routes and middleware
+│   ├── database/             # Database models and migrations
+│   ├── services/             # Business logic services
+│   └── utils/                # Utility functions
+├── bot/                      # Telegram bot
+│   ├── handlers/             # Command handlers
+│   ├── keyboards/            # Inline keyboards
+│   └── utils/                # Bot utilities
+├── tests/                    # Test files
+├── requirements.txt          # Python dependencies
+├── run.py                    # Development runner
+├── generate_test_wallet.py   # Test wallet generator
+└── README.md                 # This file
+```
+
+This separation enforces a clear **service-oriented architecture**, where business logic resides in `services/`, while presentation logic (commands and menus) is isolated in the `bot/` module.
+
+------------------------------------------------------------------------
+
+### 2.2 Command Implementation
+
+Commands are implemented as asynchronous handlers under `bot/handlers/`, leveraging the **python-telegram-bot (v20.7+)** library. Each command maps to a service call, which ensures minimal coupling between interface and logic.
+
+Example workflow:
+
+`/start` → registers user → generates or imports XRP wallet via `backend.services.xrp_service`.\
+`/balance` → fetches live balance from the XRP Ledger TestNet.\
+`/send` → initiates a **multi-step transaction flow** with input validation, confirmation, and execution.\
+`/price` → retrieves live market data from CoinGecko.
+
+Commands support both **direct execution** (e.g., `/send 10 rX...`) and **interactive flows** via inline keyboards.
+
+------------------------------------------------------------------------
+
+### 2.3 Interactive Menus
+
+The bot uses **inline keyboards** (`InlineKeyboardMarkup`) to implement guided workflows. These menus enhance usability by reducing typing and errors.
+
+Menus implemented:
+
+-   **Main Menu** — access to balance, send, price, history, profile, help.
+
+-   **Wallet Menu** — refresh balance, send XRP, view history.
+
+-   **Transaction Menu**— approve or cancel transactions.
+
+-   **Price Menu** — refresh market data, view stats, return to main menu.
+
+Menus are context-aware, meaning options adapt to the current command flow (e.g., cancel buttons appear during transactions).
+
+------------------------------------------------------------------------
+
+### 2.4 Hybrid Wallet Model
+
+The wallet management system supports two options:
+
+1\. **Auto-Created Wallets** (default) — secure TestNet wallets generated and stored with AES-256 encryption.\
+2. **Imported Wallets** — advanced users can import existing TestNet wallets.
+
+Safety mechanisms:
+
+-   **MainNet protection** — wallets with \>0.1 XRP on MainNet are automatically rejected.
+
+-   **Validation checks** — suspicious test balances trigger warnings.
+
+-   **Audit logging** — all wallet imports are logged for security oversight.
+
+------------------------------------------------------------------------
+
+### 2.5 Security Implementation
+
+Security is enforced at multiple layers:
+
+-   **Encryption**: all wallet keys encrypted with AES-256 before storage.
+
+-   **Rate Limiting**: SlowAPI-based controls (10 tx/min, 30 price checks/min, 100 API calls/min).
+
+-   **Idempotency protection**: request deduplication prevents double transactions.
+
+-   **Input validation**: XRP addresses, amounts, and private keys validated.
+
+-   **Logging**: audit logs for transactions, errors, and attempted violations.
+
+Sensitive data (keys, API tokens) are injected via environment variables and never hardcoded.
+
+------------------------------------------------------------------------
+
+### 2.6 Backend API
+
+The FastAPI backend exposes REST endpoints for wallet, transaction, and user operations.\
+Examples:
+
+`POST /api/v1/user/register` : register user with auto-created wallet.\
+`POST /api/v1/transaction/send` : send XRP with multi-step validation.\
+`GET /api/v1/wallet/balance/{telegram_id}` : fetch real-time balance.\
+`GET /api/v1/price/current` : live XRP price feed.
+
+Documentation is automatically generated at `/docs` (OpenAPI/Swagger).
+
+------------------------------------------------------------------------
+
+### 2.7 Deployment & Infrastructure
+
+The system is deployed on **Render**, using containerized services:
+
+-   **Web Service**: hosts FastAPI backend (`xrp-bot-api.onrender.com`).
+
+-   **Background Worker**: runs the Telegram bot and background tasks.
+
+-   **Database**: managed PostgreSQL instance with SSL, automated backups.
+
+-   **Redis**: optional caching layer for high-frequency lookups.
+
+Deployment pipeline:
+
+-   Auto-deploy from GitHub repository.
+
+-   Build: `pip install -r requirements.txt`.
+
+Start commands:
+
+-   Web: `uvicorn backend.main:app --host 0.0.0.0 --port $PORT`
+
+-   Worker: `python -m bot.main`
+
+------------------------------------------------------------------------
 
 ## 3. Technology Justification
 
