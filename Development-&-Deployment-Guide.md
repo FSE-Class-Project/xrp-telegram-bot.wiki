@@ -49,7 +49,7 @@ graph LR
 1. **`dev/[name]`** - Personal development branches
    - Create from `main`
    - Used for feature development
-   - Example: `dev/ces`, `dev/joe`, `dev/sam`
+   - Example: `dev/ces`, `dev/joe`, `dev/sam`, `dev/victor`
 
 2. **`main`** - Integration branch
    - Merge target for dev branches
