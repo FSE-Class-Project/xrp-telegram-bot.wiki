@@ -316,18 +316,6 @@ The system is deployed on **Render**, using containerized services:
 
 -   **Redis**: optional caching layer for high-frequency lookups.
 
-Deployment pipeline:
-
--   Auto-deploy from GitHub repository.
-
--   Build: `pip install -r requirements.txt`.
-
-Start commands:
-
--   Web: `uvicorn backend.main:app --host 0.0.0.0 --port $PORT`
-
--   Worker: `python -m bot.main`
-
 ------------------------------------------------------------------------
 
 ## 3. Technology Justification
