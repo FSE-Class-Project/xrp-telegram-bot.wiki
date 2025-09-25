@@ -399,7 +399,7 @@ sequenceDiagram
 **Figure 4.3** Sequence Diagram
 
 
-## 6. How it works
+## 5. How it works
 
 ### High-level overview: How the bot works
 
@@ -438,36 +438,36 @@ sequenceDiagram
   - Designed for horizontal scale (stateless API), DB pooling, async IO, and caching.
 
 
-## 7 UI Mockups    
+## 6 UI Mockups    
 
-**Figure 7.1** Overall Mockup
+**Figure 6.1** Overall Mockup
 <img width="1320" height="822" alt="Screenshot 2025-09-21 123746" src="https://github.com/user-attachments/assets/bb50c505-469c-4d8f-8ed9-75aecb4bad44" />
 
-**Figure 7.2** /send command
+**Figure 6.2** /send command
 <img width="2522" height="1120" alt="start (4)" src="https://github.com/user-attachments/assets/c1ee1144-5220-4e3f-8ab4-250155e1ca83" />
 
-**Figure 7.2** /profile command
+**Figure 6.2** /profile command
 <img width="2020" height="1127" alt="start (5)" src="https://github.com/user-attachments/assets/4a8b73e2-4710-4e4f-a2aa-1f6527ffc59d" />
 
-**Figure 7.3** /balance command
+**Figure 6.3** /balance command
 <img width="764" height="1135" alt="start (6)" src="https://github.com/user-attachments/assets/e5b6d4b6-8ec1-4ff9-9202-ba55d874ba93" />
 
-**Figure 7.4** /history command
+**Figure 6.4** /history command
 <img width="995" height="1146" alt="start (7)" src="https://github.com/user-attachments/assets/6e0f6474-3106-491c-aa2b-14b96d555ab3" />
 
-**Figure 7.5** /price command
+**Figure 6.5** /price command
 <img width="641" height="1137" alt="start (8)" src="https://github.com/user-attachments/assets/6ea2522a-6a6d-4232-80ef-04c8bc4f9601" />
 
 
-**Figure 7.6** /help command
+**Figure 6.6** /help command
 <img width="606" height="1153" alt="start (9)" src="https://github.com/user-attachments/assets/64d59ed6-5e9e-4f67-a562-3af0e80a30ba" />
 
 
-## 8 Scalability
+## 7 Scalability
 
 The XRP Telegram Bot is architected for scalability and reliability. It employs database connection pooling (up to 60 concurrent connections) and a Redis caching layer (50 concurrent connections) to efficiently handle requests. The system is fully asynchronous with non-blocking I/O, protected by rate limiting to prevent abuse, and designed as a stateless architecture that supports horizontal scaling. Real-time monitoring is enabled through WebSocket integration, idempotency mechanisms ensure duplicate prevention, and continuous health checks maintain connection stability. In its current configuration, the bot supports approximately 1,000 active users at ~10 transactions per second (TPS). With horizontal scaling, capacity can increase to 10,000+ users, with the primary performance bottleneck being the inherent XRP Ledger confirmation time of 3–5 seconds.
 
-### 8.1  Database Scalability
+### 7.1  Database Scalability
 
 Connection Pooling & Concurrent Access
 
@@ -517,7 +517,7 @@ class Transaction(Base):
 - Idempotency Keys: Prevents duplicate transactions at scale
 - Foreign Key Constraints: Ensures data integrity under load
 
-### 8.2 Caching & Performance Layer
+### 7.2 Caching & Performance Layer
 **Redis Caching System**
 ```Python
 # backend/services/cache_service.py
@@ -546,7 +546,7 @@ self.ttl_transaction = 86400 # 24 hours - Transaction data
 - Graceful Degradation: App works even if Redis is down
 - Distributed Locking: Prevents race conditions at scale
 
-### 8.3 Rate Limiting & Request Management
+### 7.3 Rate Limiting & Request Management
 
 **Multi-Tier Rate Limiting**
 
@@ -572,7 +572,7 @@ def rate_limit_auth() -> str:
 - Redis-Backed: Distributed rate limiting across instances
 - Graceful Handling: Proper error responses with retry headers
 
-### 8.4 Async Processing & Concurrency
+### 7.4 Async Processing & Concurrency
 **Concurrency Features:**
 - Async/Await: Non-blocking I/O operations
 - Concurrent Database Access: Multiple users can transact simultaneously
@@ -595,7 +595,7 @@ class XRPTransactionMonitor:
 - Background Processing: Transaction monitoring doesn't block API
 - Scalable Notifications: Handles multiple concurrent notifications
 
-### 8.5 Horizontal Scaling Architecture
+### 7.5 Horizontal Scaling Architecture
 
 **Microservices Design**
 
@@ -605,7 +605,7 @@ flowchart LR
     B <--> C["XRP Ledger<br/>(External)"]
     B --> D["PostgreSQL<br/>(Shared)"]
 ```
-**Figure 8.1** Microservices Design
+**Figure 7.1** Microservices Design
 
 **Scaling Benefits:**
 - Stateless Services: Can run multiple instances
@@ -613,7 +613,7 @@ flowchart LR
 - External Dependencies: XRP Ledger handles blockchain scaling
 - Load Balancer Ready: Can distribute traffic across instances
 
-### 8.6 Performance Metrics & Monitoring
+### 7.6 Performance Metrics & Monitoring
 #### Current Performance Characteristics
 **Database Performance:**
 - Connection Pool: 60 concurrent connections
@@ -629,7 +629,7 @@ flowchart LR
 - Cache Hit Rate: ~80% for frequently accessed data
 - TTL Strategy: Optimized for data freshness vs performance
 
-### 8.7 Current Scalability Limits
+### 7.7 Current Scalability Limits
 **Theoretical Limits:**
 - Concurrent Users: ~60 (bounded by database connection pool; each active session requires a connection)
 - Transactions/Second: ~10 (governed primarily by XRP Ledger confirmation time of 3–5 seconds)
@@ -643,9 +643,9 @@ flowchart LR
 - Daily Transactions: ~8,640 (10 TPS × 24 hours; practical number assumes sustained load)
 - Peak Load: 2–3× normal traffic can be absorbed (Redis + async buffering reduce DB bottlenecks)
 
-## 9. Performance Test Report
+## 8 Performance Test Report
 
-**Table 9.1 📝 User signup**
+**Table 8.1 📝 User signup**
 Metric | Value
 -- | --
 Total Attempts | 24
@@ -656,7 +656,7 @@ Min Response Time | 14.16s
 Max Response Time | 33.67s
 95th Percentile | 32.19s
 
-**Table 9.2 💸 P2P Payments**
+**Table 8.2 💸 P2P Payments**
 Metric | Value
 -- | --
 Total Attempts | 15
@@ -668,14 +668,14 @@ Max Response Time | 81.24s
 Total XRP Transferred | 28.29
 Avg Transaction Amount | 1.89 XRP
 
-**Table 9.3 💰 Balance Checks**
+**Table 8.3 💰 Balance Checks**
 Metric | Value
 -- | --
 Total Checks | 7
 Successful | 7
 Avg Response Time | 3.71s
 
-**Table 9.4 🏁 Test Rounds Summary**
+**Table 8.4 🏁 Test Rounds Summary**
 
 Metric | Round 1 | Round 2 | Round 3 | Average
 -- | -- | -- | -- | --
@@ -687,9 +687,9 @@ Concurrent Payments | 5/5 successful | 5/5 successful | 5/5 successful | ✅ 100
 Avg Payment Time | 76.52s | 70.58s | 78.69s | 75.26s
 Load Test (10s) | 3 ops | 2 ops | 2 ops | 2.33 ops
 
-## 10 Requirements 
+## 9 Requirements 
 
-**Table 10.1 🏦 Wallet Management Requirements**
+**Table 9.1 🏦 Wallet Management Requirements**
 
 Requirement | Implementation Status | Evidence
 -- | -- | --
@@ -697,7 +697,7 @@ Auto-Create Wallets | ✅ IMPLEMENTED | backend/services/user_service.py – cre
 Encrypted Storage | ✅ IMPLEMENTED | backend/utils/encryption.py – AES-256 encryption
 Balance Validation | ✅ IMPLEMENTED | backend/services/xrp_service.py – balance checking
 
-**Table 10.2 💸 Transaction Features**
+**Table 9.2 💸 Transaction Features**
 
 Requirement | Implementation Status | Evidence
 -- | -- | --
@@ -706,7 +706,7 @@ Beneficiary Management | ✅ IMPLEMENTED | backend/database/models.py – Benefi
 Amount Validation | ✅ IMPLEMENTED | Input validation in transaction handlers
 Transaction Confirmation | ✅ IMPLEMENTED | Multi-step confirmation flow in bot handlers
 
-**Table 10.3 📊 Information & Monitoring**
+**Table 9.3 📊 Information & Monitoring**
 
 Requirement | Implementation Status | Evidence
 -- | -- | --
@@ -715,9 +715,9 @@ Transaction History | ✅ IMPLEMENTED | backend/services/user_service.py – get
 Price Data | ✅ IMPLEMENTED | backend/services/price_service.py – CoinGecko integration
 Account Details | ✅ IMPLEMENTED | User profile and wallet information endpoints
 
-## 11 Future Features 
+## 10 Future Features 
 
-**Table 11.1 Future features in development**
+**Table 10.1 Future features in development**
 Feature | Status | Notes
 -- | -- | --
 Set PIN | 🔄 In Progress | Hashing + retry logic under development
