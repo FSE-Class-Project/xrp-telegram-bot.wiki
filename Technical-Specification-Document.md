@@ -651,6 +651,16 @@ Transaction History | ✅ IMPLEMENTED | backend/services/user_service.py – get
 Price Data | ✅ IMPLEMENTED | backend/services/price_service.py – CoinGecko integration
 Account Details | ✅ IMPLEMENTED | User profile and wallet information endpoints
 
+## 11 Future Features 
+
+Feature | Status | Notes
+-- | -- | --
+Set PIN | 🔄 In Progress | Hashing + retry logic under development
+2FA (TOTP/OTP) | 📝 Planned | TOTP library & QR flow under design
+Delete Account | 🔄 In Progress | Grace period + irreversible wipe design
+Export Data | 📝 Planned | Async export worker & signed URLs
+
+</body></html>
 
 # Appendix
 ## 1 Application Startup Process
