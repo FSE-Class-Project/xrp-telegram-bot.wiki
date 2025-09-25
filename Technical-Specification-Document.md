@@ -563,7 +563,6 @@ flowchart LR
 
 **Caching Performance:**
 - Cache Hit Rate: ~80% for frequently accessed data
-- Redis Connections: 50 concurrent connections
 - TTL Strategy: Optimized for data freshness vs performance
 
 ### 8.7 Current Scalability Limits
