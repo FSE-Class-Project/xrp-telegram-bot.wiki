@@ -29,6 +29,8 @@ This section outlines the core capabilities and operational expectations of the 
 
 ### 1.1 Core commands
 
+**Table 1.1 Core Commands**
+
 | Command | Purpose | Key Workflow / Actions |
 |-------------------|-------------------|----------------------------------|
 | `/start` | Register & create wallet | Create user record, generate XRP TestNet wallet, fund from faucet, send welcome message with balance info |
@@ -105,6 +107,7 @@ xrp-telegram-bot/
 ├── generate_test_wallet.py   # Test wallet generator
 └── README.md                 # This file
 ```
+**Figure 2.1** Repository structure
 
 This separation enforces a clear **service-oriented architecture**, where business logic resides in `services/`, while presentation logic (commands and menus) is isolated in the `bot/` module.
 
@@ -245,7 +248,7 @@ Using this stack ensures that **XRP Wallet TestNet Bot** can deliver its core fu
 
 
 ---
-### Async Setup
+### 3.2 Async Setup
 A **very high-level pattern** used in the framework:
 
 ```python
@@ -317,6 +320,8 @@ flowchart LR
     end
     D --- D1 & D2 & D3
 ```
+**Figure 4.1** System Architecture
+
 
 ### 4.2 Architecture Diagram
 ```mermaid
@@ -328,7 +333,7 @@ graph TB
     E <--> F[SQLite DB]
     E <--> G[XRP TestNet]
 ```
-**Figure 4.1** Local Development Architecture
+**Figure 4.2** Local Development Architecture
 
 
 ### 4.3 Architecture Diagram
@@ -342,7 +347,7 @@ graph TB
     E <--> G[PostgreSQL]
     E <--> H[XRP TestNet]
 ```
-**Figure 4.2** Production Architecture
+**Figure 4.3** Production Architecture
 
 
 
@@ -433,10 +438,11 @@ sequenceDiagram
   - Designed for horizontal scale (stateless API), DB pooling, async IO, and caching.
 
 
-## 7. UI Mockups    
+## 7 UI Mockups    
 <img width="1320" height="822" alt="Screenshot 2025-09-21 123746" src="https://github.com/user-attachments/assets/bb50c505-469c-4d8f-8ed9-75aecb4bad44" />
+**Figure 7.1** Overall Mockup
 
-## 8. Scalability
+## 8 Scalability
 
 The XRP Telegram Bot is architected for scalability and reliability. It employs database connection pooling (up to 60 concurrent connections) and a Redis caching layer (50 concurrent connections) to efficiently handle requests. The system is fully asynchronous with non-blocking I/O, protected by rate limiting to prevent abuse, and designed as a stateless architecture that supports horizontal scaling. Real-time monitoring is enabled through WebSocket integration, idempotency mechanisms ensure duplicate prevention, and continuous health checks maintain connection stability. In its current configuration, the bot supports approximately 1,000 active users at ~10 transactions per second (TPS). With horizontal scaling, capacity can increase to 10,000+ users, with the primary performance bottleneck being the inherent XRP Ledger confirmation time of 3–5 seconds.
 
@@ -578,6 +584,8 @@ flowchart LR
     B <--> C["XRP Ledger<br/>(External)"]
     B --> D["PostgreSQL<br/>(Shared)"]
 ```
+**Figure 8.1** Microservices Design
+
 **Scaling Benefits:**
 - Stateless Services: Can run multiple instances
 - Shared Database: Single source of truth
@@ -616,7 +624,7 @@ flowchart LR
 
 ## 9. Performance Test Report
 
-**📝 User signup**
+**Table 9.1 📝 User signup**
 Metric | Value
 -- | --
 Total Attempts | 24
@@ -627,7 +635,7 @@ Min Response Time | 14.16s
 Max Response Time | 33.67s
 95th Percentile | 32.19s
 
-**💸 P2P Payments**
+**Table 9.2 💸 P2P Payments**
 Metric | Value
 -- | --
 Total Attempts | 15
@@ -639,14 +647,14 @@ Max Response Time | 81.24s
 Total XRP Transferred | 28.29
 Avg Transaction Amount | 1.89 XRP
 
-**💰 Balance Checks**
+**Table 9.3 💰 Balance Checks**
 Metric | Value
 -- | --
 Total Checks | 7
 Successful | 7
 Avg Response Time | 3.71s
 
-**🏁 Test Rounds Summary**
+**Table 9.4 🏁 Test Rounds Summary**
 
 Metric | Round 1 | Round 2 | Round 3 | Average
 -- | -- | -- | -- | --
@@ -660,7 +668,7 @@ Load Test (10s) | 3 ops | 2 ops | 2 ops | 2.33 ops
 
 ## 10 Requirements 
 
-**🏦 Wallet Management Requirements**
+**Table 10.1 🏦 Wallet Management Requirements**
 
 Requirement | Implementation Status | Evidence
 -- | -- | --
@@ -668,7 +676,7 @@ Auto-Create Wallets | ✅ IMPLEMENTED | backend/services/user_service.py – cre
 Encrypted Storage | ✅ IMPLEMENTED | backend/utils/encryption.py – AES-256 encryption
 Balance Validation | ✅ IMPLEMENTED | backend/services/xrp_service.py – balance checking
 
-**💸 Transaction Features**
+**Table 10.2 💸 Transaction Features**
 
 Requirement | Implementation Status | Evidence
 -- | -- | --
@@ -677,7 +685,7 @@ Beneficiary Management | ✅ IMPLEMENTED | backend/database/models.py – Benefi
 Amount Validation | ✅ IMPLEMENTED | Input validation in transaction handlers
 Transaction Confirmation | ✅ IMPLEMENTED | Multi-step confirmation flow in bot handlers
 
-**📊 Information & Monitoring**
+**Table 10.3 📊 Information & Monitoring**
 
 Requirement | Implementation Status | Evidence
 -- | -- | --
@@ -688,6 +696,7 @@ Account Details | ✅ IMPLEMENTED | User profile and wallet information endpoint
 
 ## 11 Future Features 
 
+**Table 11.1 Future features in development**
 Feature | Status | Notes
 -- | -- | --
 Set PIN | 🔄 In Progress | Hashing + retry logic under development
