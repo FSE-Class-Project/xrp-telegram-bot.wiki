@@ -1,196 +1,84 @@
 
+
 # Technical Specification Document
+
 **Project:** FSE – XRP Telegram Bot\
 **Group:** 3
-#
+
+------------------------------------------------------------------------
+
+**GitHub:** [github.com/FSE-Class-Project/xrp-telegram-bot](https://github.com/FSE-Class-Project/xrp-telegram-bot)
+
+**API:** [xrp-bot-api.onrender.com/docs](https://xrp-bot-api.onrender.com/docs)
+
+**Telegram:** [\@group3_xrpl_bot](https://t.me/group3_xrpl_bot)
+
+------------------------------------------------------------------------
+
 The XRP Telegram Bot is a Python-based application that enables users to perform XRP Ledger transactions in a secure and user-friendly environment via a Telegram bot interface. The application is built with FastAPI for backend API handling and the `python-telegram-bot` library for seamless interaction with the Telegram Bot API, and is deployed on Render. It integrates directly with the XRP Ledger TestNet, providing users with a production-ready experience.
 
 The interactive bot interface enables users to perform actions through clickable buttons rather than typing `/commands`, allowing them to easily navigate and execute essential functions. At its core, the bot allows users to create secure XRP wallets, send XRP to other addresses, check account balances, and view detailed transaction history, while also providing real-time price information and ensuring security through encrypted key storage, input validation, and rate limiting.
 
 The backend architecture incorporates FastAPI for RESTful APIs, PostgreSQL for persistent storage, optional Redis caching for performance, and structured conversation handlers to manage multi-step flows. This architecture ensures reliability, scalability, and secure management of sensitive data, making the bot suitable for educational purposes and safe experimentation with XRP Ledger transactions.
 
+------------------------------------------------------------------------
+
 ## 1. Functional Requirements
 
-### Direct Commands
+This section outlines the core capabilities and operational expectations of the XRP Telegram Bot, which enables users to manage TestNet XRP wallets and perform transactions through a conversational interface on Telegram. The functional requirements are categorized into three main areas: command functionality, interactive workflows and system-level behaviour.
 
-List of commands (8 total):
+### 1.1 Core commands
 
-- `/start` ‒ Register and create wallet  
-- `/help` ‒ Show help information  
-- `/balance` ‒ Check XRP balance  
-- `/send` ‒ Send XRP (interactive)  
-- `/price` ‒ View XRP price  
-- `/history` ‒ View transaction history  
-- `/profile` ‒ View user profile  
-- `/settings` ‒ Manage preferences 
- 
+| Command | Purpose | Key Workflow / Actions |
+|-------------------|-------------------|----------------------------------|
+| `/start` | Register & create wallet | Create user record, generate XRP TestNet wallet, fund from faucet, send welcome message with balance info |
+| `/help` | Show help info | Display all commands, usage examples, links to XRP Ledger docs |
+| `/balance` | Check XRP balance | Fetch balance from ledger, show XRP + USD equivalent, provide wallet address, funding instructions if balance is low |
+| `/send` | Send XRP | **Interactive flow**: guide through inputs, validate, confirm, execute transaction. <br> **Direct flow**: `/send [amount] [address]` (skip interactive steps) |
+| `/cancel` | Cancel operation | Abort transaction setup, clear state, confirm cancellation to user |
+| `/price` | View XRP price | Fetch real-time data from CoinGecko, show multi-currency pricing, 24h change, market statistics, and history |
+| `/history` | View transaction history | Display recent transactions with status (success/failed), amounts, recipients, hashes, and link to XRP Ledger Explorer |
+| `/profile` | View user profile | Show wallet address, balance, transaction statistics, account creation date, and network info |
+| `/settings` | Manage preferences | Configure notifications, currency, security, language; export data; delete account |
 
-### How It Works 
+### 1.2 Interactive Workflows
 
-— `/start` Command (User Registration & Wallet Setup)
+The bot provides **conversational flows** to guide users through complex operations, minimizing errors and manual input.
 
-```python
-async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    ...
-```
-- Checks if the user already exists
-- If not, creates a user record
-- Generates an XRP TestNet wallet
-- Funds the wallet with test XRP from the faucet
-- Sends a welcome message with wallet address
-- Shows initial balance + instructions
----
-— `/help` - Command Reference
-```python
-async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE)
-```
-- Shows all available commands
-- Provides usage examples
-- Links to XRP Ledger documentation
-- Displays quick command reference
----
-— `/balance` - Check XRP Balance 
-``` Python
-async def balance_command(update: Update, context: ContextTypes.DEFAULT_TYPE)
-```
-- Fetches real-time balance from XRP Ledger
-- Shows current XRP amount
-- Displays USD equivalent value
-- Provides wallet address
-- Shows funding instructions if balance is low
----
-— `/profile` - View User Profile
-``` Python
-async def profile_command(update: Update, context: ContextTypes.DEFAULT_TYPE)
-```
-- Displays user profile information
-- Shows wallet address and balance
-- Lists transaction statistics
-- Shows account creation date
-- Displays network information
----
-— `/send` - Send XRP (Interactive Flow)
+**Main Features:**
 
-```Python
-async def send_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int
-```
-- Initiates multi-step transaction process
-- Guides user through amount and address input
-- Validates XRP addresses and amounts
-- Shows transaction confirmation
-- Executes blockchain transaction
-> — `/send` [amount] [address] - Direct Send
-> - Allows direct command with parameters
-> - Skips interactive flow for experienced users
-> - Example: /send 10 rN7n7otQDd6FczFgLdSqDtD2XZzWjfrn96
+-   **Inline Keyboards**: menu-based navigation for all primary commands.
 
-> — `/cancel` - Cancel Operations
-```Python
-async def cancel_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int
-```
-> - Cancels ongoing transaction setup
-> - Clears conversation state
-> - Returns to main menu
-> - Confirms cancellation to user
----
- — `/price` - XRP Price Information
-```Python
-async def price_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
-```
-- Fetches real-time XRP price from CoinGecko
-- Shows current price in multiple currencies
-- Displays 24h price change
-- Shows market statistics
-- Provides price history
----
-— `/history` - Transaction History
+-   **Contextual Menus**: adapt options based on ongoing operations (e.g., cancel button during transaction).
 
-```Python
-async def history_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
-```
-- Shows recent transaction history
-- Displays transaction status (success/failed)
-- Shows amounts and recipient addresses
-- Provides transaction hashes
-- Links to XRP Ledger explorer
----
-— `/settings` - User Settings Management
-```Python
-async def settings_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
-```
-- Shows current user preferences
-- Allows configuration changes
-- Manages notification settings
-- Sets currency preferences
-- Configures security options 
+-   **Transaction Flow**: multi-step process for sending XRP with confirmation and validation.
 
-Available Settings:
-- Notifications - Enable/disable alerts
-- Currency - Set display currency (USD, EUR, GBP, JPY)
-- Security - Manage security preferences
-- Language - Change interface language
-- Export Data - Download user data
-- Delete Account - Remove account
----
-### Interactive Menus
+-   **Beneficiary Management**: save and manage frequently used addresses.
 
-**Main Menu Buttons** 
+-   **Real-time Updates**: balances and prices updated dynamically.
 
-<img width="306" height="318" alt="Screenshot 2025-09-21 115224" src="https://github.com/user-attachments/assets/9fbf7ea6-be45-4da0-9a7d-97c3b63b4082" />
+-   **Error Recovery**: clear feedback for invalid inputs or failed operations.
 
-```Python 
-def main_menu(self) -> InlineKeyboardMarkup
-```
-Available Options:
-- 💰 Balance - Check XRP balance
-- 📤 Send - Send XRP to another address
-- 📊 Price - View current XRP price
-- 📜 History - View transaction history
-- 👤 Profile - View user profile
-- ❓ Help - Show help information
----
-**Wallet Menu Buttons**
+------------------------------------------------------------------------
 
-<img width="397" height="311" alt="Screenshot 2025-09-21 115445" src="https://github.com/user-attachments/assets/af0590c0-b499-4945-a469-432214b8bdb8" />
+### 1.3 Security & Compliance Requirements
 
+-   **TestNet Only**: No real XRP is used; ensures safe testing environment.\
+-   **Wallet Validation**: Block MainNet wallets or suspicious balances.\
+-   **Encrypted Storage:** AES-256 for private keys.\
+-   **Rate Limiting & Input Validation**: prevent abuse and errors.\
+-   **Audit Logging**: track all critical actions (transactions, wallet imports).
 
-```Python 
-def wallet_menu(self) -> InlineKeyboardMarkup
-```
-Available Options:
-- 🔄 Refresh Balance - Update balance display
-- 📤 Send XRP - Start send transaction
-- 📊 Price - View price information
-- 📜 History - View transaction history
-- 🔙 Back - Return to previous menu
-- 🏠 Main Menu - Return to main menu
----
-**Transaction Confirmation Menu**
+------------------------------------------------------------------------
 
-<img width="347" height="237" alt="Screenshot 2025-09-21 120201" src="https://github.com/user-attachments/assets/f9aa07b9-1097-4719-be60-d0f8f141086e" />
+### 1.4 System Interaction Requirements
 
-```Python
-def send_confirmation_menu(self) -> InlineKeyboardMarkup
-```
-Available Options:
-- ✅ Confirm - Confirm transaction
-- ❌ Cancel - Cancel transaction
----
-**Price Menu Buttons**
+-   **Telegram Integration**: synchronous interaction via messages and inline buttons.\
+-   **Backend API**: FastAPI endpoints for wallet, transaction, and profile management.\
+-   **Async Processing**: all command flows are asynchronous to ensure responsive UX.\
+-   **Monitoring & Metrics**: system health, error tracking, performance logging.
 
-<img width="297" height="317" alt="Screenshot 2025-09-21 115608" src="https://github.com/user-attachments/assets/13772439-0b61-42cb-824c-9e5d1bdd048c" />
-
-```Python
-def price_menu(self) -> InlineKeyboardMarkup
-```
-Available Options:
-- 🔄 Refresh - Update price information
-- 📈 Market Stats - View market statistics
-- 💰 Balance - Check wallet balance
-- 📤 Send XRP - Start send transaction
-- 🔙 Back - Return to previous step
-- 🏠 Main Menu - Return to main menu
----
+------------------------------------------------------------------------
 
 ## 2. Implementation
 
