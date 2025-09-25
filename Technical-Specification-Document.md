@@ -439,8 +439,29 @@ sequenceDiagram
 
 
 ## 7 UI Mockups    
-<img width="1320" height="822" alt="Screenshot 2025-09-21 123746" src="https://github.com/user-attachments/assets/bb50c505-469c-4d8f-8ed9-75aecb4bad44" />
+
 **Figure 7.1** Overall Mockup
+<img width="1320" height="822" alt="Screenshot 2025-09-21 123746" src="https://github.com/user-attachments/assets/bb50c505-469c-4d8f-8ed9-75aecb4bad44" />
+
+**Figure 7.2** /send command
+<img width="2522" height="1120" alt="start (4)" src="https://github.com/user-attachments/assets/c1ee1144-5220-4e3f-8ab4-250155e1ca83" />
+
+**Figure 7.2** /profile command
+<img width="2020" height="1127" alt="start (5)" src="https://github.com/user-attachments/assets/4a8b73e2-4710-4e4f-a2aa-1f6527ffc59d" />
+
+**Figure 7.3** /balance command
+<img width="764" height="1135" alt="start (6)" src="https://github.com/user-attachments/assets/e5b6d4b6-8ec1-4ff9-9202-ba55d874ba93" />
+
+**Figure 7.4** /history command
+<img width="995" height="1146" alt="start (7)" src="https://github.com/user-attachments/assets/6e0f6474-3106-491c-aa2b-14b96d555ab3" />
+
+**Figure 7.5** /price command
+<img width="641" height="1137" alt="start (8)" src="https://github.com/user-attachments/assets/6ea2522a-6a6d-4232-80ef-04c8bc4f9601" />
+
+
+**Figure 7.6** /help command
+<img width="606" height="1153" alt="start (9)" src="https://github.com/user-attachments/assets/64d59ed6-5e9e-4f67-a562-3af0e80a30ba" />
+
 
 ## 8 Scalability
 
