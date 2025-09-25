@@ -660,7 +660,6 @@ Set PIN | 🔄 In Progress | Hashing + retry logic under development
 Delete Account | 🔄 In Progress | Grace period + irreversible wipe design
 Export Data | 📝 Planned | Async export worker & signed URLs
 
-</body></html>
 
 # Appendix
 ## 1 Application Startup Process
