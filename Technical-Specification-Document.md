@@ -396,6 +396,41 @@ sequenceDiagram
 
 ## 6. How it works
 
+### High-level overview: How the bot works
+
+**- Telegram interface**
+  - Users interact via Telegram commands and inline buttons.
+  - Development: polling. Production: webhooks handled by the backend.
+
+**- FastAPI backend**
+  - Exposes authenticated REST APIs for user registration, wallet ops, transactions, beneficiaries, price, and health.
+  - Enforces API keys, rate limiting, idempotency, and input validation.
+
+**- Database (SQLAlchemy)**
+  - Stores users, wallets (encrypted secrets), transactions, beneficiaries, user settings, and price cache.
+  - Connection pooling for scale; models map cleanly to app features.
+
+**- XRP Ledger integration**
+  - Uses xrpl-py (JSON-RPC) to create wallets, fund via TestNet faucet, get balances, and submit payments.
+  - WebSocket subscriber monitors incoming payments and pushes notifications to users.
+
+**- Caching and performance**
+  - Optional Redis cache for user/session/price data; TTL-based caching and distributed locks.
+  - Reduces external API calls and database load.
+
+**- Bot flows (typical)**
+  - On /start: backend registers user, creates and optionally funds TestNet wallet, returns address and balance.
+  - On Balance/Price/History: bot calls backend APIs and renders formatted responses with keyboards.
+**  - On Send: guided conversation (amount → address → confirm), backend validates and submits transaction, returns status and updates cache.**
+  - Real-time: WebSocket monitor detects incoming funds and notifies the user.
+
+**- Security**
+  - AES-256 encryption at rest for secrets, API key auth, per-endpoint rate limits, idempotency for payments.
+  - Validation for XRP addresses, amounts, and reserve/fee constraints; protections against MainNet-import mistakes.
+
+**- Deployment and scalability**
+  - Render blueprint for deployment with health checks, environment config, and webhook routing.
+  - Designed for horizontal scale (stateless API), DB pooling, async IO, and caching.
 
 
 ## 7. UI Mockups    
