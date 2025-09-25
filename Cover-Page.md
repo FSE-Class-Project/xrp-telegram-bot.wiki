@@ -1,3 +1,5 @@
+# Table of Content
+
 - **Technical Specification Document**
 
 - **1. Functional Requirements**
